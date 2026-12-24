@@ -9,12 +9,14 @@
  * the crisp image. Without WebGL2 the static image is shown.
  *
  * Adapted for this portfolio: the built-in navbar was removed in favour of
- * the floating Navbar1 in the root layout, the CTAs use the reusable
- * ActionLink, and the sculpture images are served locally from /public.
+ * the floating Navbar1 in the root layout, the primary CTA uses the reusable
+ * LiquidMetalButton, the secondary CTA uses ActionLink, and the sculpture
+ * images are served locally from /public.
  */
 
 import * as React from "react"
 import { ActionLink } from "@/components/ui/action-link"
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button"
 
 /* ────────────────────────────────────────────────────────────────────
    Engine (WebGL2 GPGPU particles)
@@ -1045,7 +1047,8 @@ export interface SculptureHeroProps {
   headlineAccent?: string
   body?: string
   primaryCta?: SculptureHeroLink
-  secondaryCta?: SculptureHeroLink
+  /** Pass null to render the primary CTA alone. */
+  secondaryCta?: SculptureHeroLink | null
   hint?: string
   hintTouch?: string
 
@@ -1140,7 +1143,7 @@ const DEFAULTS = {
    ──────────────────────────────────────────────────────────────────── */
 
 /** The sculpture sits centred in the band between the header and the copy,
- *  as wide as the hero (it may bleed off the sides on small screens). */
+ *  leaving the copy as a centred column underneath it. */
 function computeRect(
   w: number,
   h: number,
@@ -1152,18 +1155,19 @@ function computeRect(
   let rw: number
   let maxH: number
   if (w >= 1024) {
-    rw = w * 1.02 * p.scale
-    maxH = bandH * 1.1 * p.scale
+    // desktop: a compact, centred sculpture (about two thirds of the viewport)
+    rw = w * 0.66 * p.scale
+    maxH = bandH * 1.16 * p.scale
   } else if (w >= 640) {
-    rw = w * 1.3 * p.scale
-    maxH = bandH * 1.15 * p.scale
+    rw = w * 0.88 * p.scale
+    maxH = bandH * 1.1 * p.scale
   } else if (aspect < 1.3) {
-    // portrait image for phones: fills the width, may tuck under the headline
-    rw = w * 1.0 * p.mobileScale
+    // portrait image for phones: sits in the upper area above the copy
+    rw = w * 0.82 * p.mobileScale
     maxH = bandH * 1.0 * p.mobileScale
   } else {
-    rw = w * 1.9 * p.mobileScale
-    maxH = bandH * 1.2 * p.mobileScale
+    rw = w * 1.5 * p.mobileScale
+    maxH = bandH * 1.15 * p.mobileScale
   }
   if (rw / aspect > maxH) rw = maxH * aspect
   const rh = rw / aspect
@@ -1196,33 +1200,32 @@ const CSS = `
 .sh-root[data-touched="1"] .sh-hint{opacity:0}
 @keyframes sh-pulse{0%,100%{transform:scale(.6);opacity:.45}50%{transform:scale(1);opacity:1}}
 .sh-spacer{flex:1 1 auto;min-height:0}
-.sh-content{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:end;
-  gap:clamp(24px,4cqw,72px);padding:0 clamp(20px,3.2cqw,48px) clamp(28px,3.4cqw,52px)}
+.sh-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:0 clamp(20px,4cqw,48px) clamp(32px,7.2cqh,56px)}
+.sh-copy{display:flex;flex-direction:column;align-items:center;max-width:min(100%,44rem)}
 .sh-eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.62;margin:0 0 clamp(14px,1.6cqw,22px);
-  display:flex;align-items:center;gap:12px}
+  display:flex;align-items:center;justify-content:center;gap:12px}
 .sh-eyebrow::before{content:"";width:28px;height:1px;background:currentColor;opacity:.7}
-.sh-h1{font-family:var(--sh-head);font-weight:500;font-size:clamp(40px,min(5cqw,10.5cqh),112px);line-height:.92;letter-spacing:-.045em;margin:0;
+.sh-h1{font-family:var(--sh-head);font-weight:500;font-size:clamp(40px,min(5cqw,10.5cqh),112px);line-height:.95;letter-spacing:-.045em;margin:0;
   text-wrap:balance}
 .sh-h1 .sh-line{display:block}
 .sh-accent{font-family:var(--sh-accent);font-style:italic;font-weight:400;letter-spacing:-.02em;color:var(--sh-acc)}
-.sh-aside{max-width:400px;justify-self:end;padding-bottom:.6em}
-.sh-body{font-size:clamp(15px,1.1cqw,17px);line-height:1.5;letter-spacing:-.01em;margin:0 0 26px;opacity:.78;text-wrap:pretty}
-.sh-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:22px}
+.sh-body{font-size:clamp(15px,1.2cqw,18px);line-height:1.68;letter-spacing:-.01em;margin:clamp(18px,3.4cqh,28px) 0 0;
+  max-width:40rem;opacity:.7;text-wrap:pretty;white-space:pre-line}
+.sh-ctas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px;margin-top:clamp(24px,4.4cqh,36px)}
 .sh-root a:focus-visible{outline:2px solid var(--sh-fg);outline-offset:4px}
 .sh-credit{position:absolute;z-index:2;right:clamp(20px,3.2cqw,48px);bottom:10px;font-size:10px;letter-spacing:.06em;
   color:inherit;opacity:.38;text-decoration:none}
 .sh-credit:hover{opacity:.8}
 @container (max-width:1023px){
-  .sh-content{grid-template-columns:1fr;gap:28px}
-  .sh-aside{justify-self:start;max-width:520px;padding-bottom:0}
   .sh-h1{font-size:clamp(40px,min(8.2cqw,9cqh),88px)}
 }
 @container (max-width:639px){
   .sh-h1{font-size:clamp(36px,min(11.5cqw,7.2cqh),60px);line-height:.94}
-  .sh-body{font-size:15px;margin-bottom:20px}
+  .sh-body{font-size:15px;line-height:1.62;margin-top:18px}
   .sh-eyebrow{font-size:11px}
-  .sh-ctas{gap:18px}
-  .sh-content{padding-bottom:40px}
+  .sh-ctas{gap:18px;margin-top:24px}
+  .sh-content{padding-bottom:clamp(24px,4.8cqh,36px)}
   .sh-credit{right:auto;left:50%;transform:translateX(-50%)}
 }
 @media (prefers-reduced-motion:reduce){
@@ -1441,10 +1444,8 @@ export default function SculptureHero(props: SculptureHeroProps) {
     const content = contentRef.current
     const band = {
       top: Math.max(16, topInset),
-      bottom: content ? content.offsetTop - 8 : h,
+      bottom: content ? content.offsetTop - (mob ? 18 : 34) : h,
     }
-    // a portrait sculpture on phones dissolves into the top of the copy
-    if (mob && aspectRef.current < 1.3 && content) band.bottom += content.offsetHeight * 0.3
     const rect = computeRect(w, h, aspectRef.current, band, layoutRef.current)
     const bd = backdropRef.current
     if (bd) {
@@ -1653,30 +1654,31 @@ export default function SculptureHero(props: SculptureHeroProps) {
       <div className="sh-spacer" />
 
       <div ref={contentRef} className="sh-content">
-        <div>
+        <div className="sh-copy">
           {eyebrow ? <p className="sh-eyebrow">{eyebrow}</p> : null}
           <h1 id={headingId} className="sh-h1">{renderHeadline(headline, headlineAccent)}</h1>
-        </div>
-        <div className="sh-aside">
           {body ? <p className="sh-body">{body}</p> : null}
-          <div className="sh-ctas">
-            {primaryCta && primaryCta.label ? (
-              <ActionLink
-                label={primaryCta.label}
-                href={primaryCta.href}
-                external={primaryCta.external}
-                variant="primary"
-              />
-            ) : null}
-            {secondaryCta && secondaryCta.label ? (
-              <ActionLink
-                label={secondaryCta.label}
-                href={secondaryCta.href}
-                external={secondaryCta.external}
-                variant="text"
-              />
-            ) : null}
-          </div>
+          {(primaryCta && primaryCta.label) || (secondaryCta && secondaryCta.label) ? (
+            <div className="sh-ctas">
+              {primaryCta && primaryCta.label ? (
+                <LiquidMetalButton
+                  label={primaryCta.label}
+                  href={primaryCta.href}
+                  external={primaryCta.external}
+                  size="lg"
+                  showArrow
+                />
+              ) : null}
+              {secondaryCta && secondaryCta.label ? (
+                <ActionLink
+                  label={secondaryCta.label}
+                  href={secondaryCta.href}
+                  external={secondaryCta.external}
+                  variant="text"
+                />
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
 

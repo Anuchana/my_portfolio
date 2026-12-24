@@ -30,20 +30,14 @@ function BrandLink({
       aria-label={`${navigation.name}, home`}
       onClick={onClick}
       className={cn(
-        "group inline-flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 text-nav-ink",
+        "group inline-flex items-center rounded-full px-1 py-1 text-nav-ink",
         FOCUS_RING,
         className,
       )}
     >
       <span
-        aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-flame to-coral font-display text-[1.15rem] leading-none text-nav-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_3px_8px_-2px_rgba(124,90,56,0.45)] ring-1 ring-nav-ink/10 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:-rotate-6"
-      >
-        S
-      </span>
-      <span
         translate="no"
-        className="font-display text-[1.5rem] leading-none tracking-[-0.01em]"
+        className="font-display text-[1.625rem] leading-none tracking-[-0.01em] lg:text-[1.875rem]"
       >
         {navigation.name}
       </span>
@@ -65,7 +59,7 @@ function ResumeLink({
       rel="noopener noreferrer"
       onClick={onClick}
       className={cn(
-        "group inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-nav-ink px-5 text-sm font-medium text-nav-surface shadow-[0_8px_20px_-10px_rgba(21,21,20,0.6)] transition-[background-color,scale] duration-200 hover:bg-nav-ink/90 motion-safe:active:scale-[0.98]",
+        "group inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-nav-ink px-6 text-[15px] font-medium text-nav-surface shadow-[0_8px_20px_-10px_rgba(21,21,20,0.6)] transition-[background-color,scale] duration-200 hover:bg-nav-ink/90 motion-safe:active:scale-[0.98]",
         FOCUS_RING,
         className,
       )}
@@ -190,14 +184,14 @@ export function Navbar1() {
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] sm:pt-[max(1.5rem,env(safe-area-inset-top))]">
       <nav
         aria-label="Primary"
-        className="nav-enter pointer-events-auto relative z-10 flex w-full max-w-4xl items-center justify-between gap-3 rounded-full border border-nav-ink/[0.08] bg-nav-surface/90 py-2 pl-3 pr-2 text-nav-ink shadow-[0_18px_40px_-20px_rgba(28,25,23,0.45),0_2px_10px_rgba(28,25,23,0.06)] backdrop-blur-xl backdrop-saturate-150 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-2 lg:py-2.5 lg:pl-4 lg:pr-3"
+        className="nav-enter pointer-events-auto relative z-10 flex w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-nav-ink/[0.07] bg-nav-surface/90 py-2 pl-5 pr-2 text-nav-ink shadow-[0_18px_40px_-20px_rgba(28,25,23,0.4),0_2px_10px_rgba(28,25,23,0.05)] backdrop-blur-xl backdrop-saturate-150 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-2 lg:py-3 lg:pl-8 lg:pr-[22px]"
       >
         <BrandLink
           className="justify-self-start"
           onClick={() => setActiveSection(null)}
         />
 
-        <ul className="hidden items-center gap-0.5 lg:flex">
+        <ul className="hidden items-center gap-2 lg:flex">
           {navigation.links.map((link) => {
             const isActive = activeSection === link.href;
 
@@ -208,7 +202,7 @@ export function Navbar1() {
                   onClick={() => setActiveSection(link.href)}
                   aria-current={isActive ? "location" : undefined}
                   className={cn(
-                    "inline-flex items-center rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200",
+                    "inline-flex items-center rounded-full px-4 py-2 text-[15px] font-medium transition-colors duration-200",
                     FOCUS_RING,
                     isActive
                       ? "bg-gradient-to-r from-flame/80 to-coral/40 text-nav-ink"

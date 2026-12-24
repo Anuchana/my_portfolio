@@ -4,51 +4,93 @@
 :root {
   --radius: 0.75rem;
 
-  --background: #ebe9e5;
-  --foreground: #151514;
+  /* ── Colour palette ──────────────────────────────────────────────── */
+  --bg: #eae9e5;             /* page background */
+  --bg-deep: #e4dfd6;        /* alternate sections (About) — a touch deeper than the hero */
+  --surface: #f4f4ef;        /* cards, navbar, window frames */
+  --surface-muted: #ddd8cf;  /* window rim, image backgrounds */
+  --border: #dbd9d2;         /* subtle borders */
 
-  /* Floating navbar — a warm paper pill that stays light over any section.
-     Accents are champagne and bronze, picked from the hero sculpture. */
-  --nav-surface: #f7f4ef;
-  --nav-ink: #151514;
-  --nav-muted: #57534e;
-  --flame: #ead9c3;
-  --coral: #c3a078;
-  --ember: #7c5a38;
+  --text: #161614;           /* headings, buttons */
+  --text-muted: #55554f;     /* body text */
+  --on-dark: #f4f4ef;        /* text on black buttons */
+
+  --taupe: #9c8769;          /* decorative accent only */
+  --taupe-light: #c4b7a4;    /* dashed lines, shade edge */
+  --taupe-dark: #6b5b47;     /* small labels */
+
+  --shade: #e9e4da;          /* window shade */
+  --sky: #c5cfd3;            /* top of window sky */
+
+  --shadow: rgb(40 36 30 / 0.12);
+
+  /* ── Typography ──────────────────────────────────────────────────── */
+  /* Loaded once in app/layout.tsx via next/font: Geist (sans),
+     Geist Mono (code) and Instrument Serif (display + italic accent). */
+  --font-body: var(--font-geist-sans), "Geist", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-geist-sans), "Geist", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", "Times New Roman", serif;
+  --font-code: var(--font-geist-mono), "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* ── Semantic tokens (mapped to the palette) ─────────────────────── */
+  --background: var(--bg);
+  --foreground: var(--text);
 
   /* shadcn/ui tokens */
-  --card: #fffdf8;
-  --card-foreground: #1c1917;
-  --popover: #fffdf8;
-  --popover-foreground: #1c1917;
-  --primary: #1c1917;
-  --primary-foreground: #fffdf8;
-  --secondary: #f5f1e8;
-  --secondary-foreground: #1c1917;
-  --muted: #f5f1e8;
-  --muted-foreground: #57534e;
-  --accent: #f5f1e8;
-  --accent-foreground: #1c1917;
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--text);
+  --primary-foreground: var(--on-dark);
+  --secondary: var(--shade);
+  --secondary-foreground: var(--text);
+  --muted: var(--shade);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--shade);
+  --accent-foreground: var(--text);
   --destructive: #b91c1c;
-  --border: #e7e1d7;
-  --input: #e7e1d7;
-  --ring: #1c1917;
-  --chart-1: #ead9c3;
-  --chart-2: #c3a078;
-  --chart-3: #7c5a38;
-  --chart-4: #57534e;
-  --chart-5: #151514;
-  --sidebar: #fffdf8;
-  --sidebar-foreground: #1c1917;
-  --sidebar-primary: #1c1917;
-  --sidebar-primary-foreground: #fffdf8;
-  --sidebar-accent: #f5f1e8;
-  --sidebar-accent-foreground: #1c1917;
-  --sidebar-border: #e7e1d7;
-  --sidebar-ring: #1c1917;
+  --input: var(--border);
+  --ring: var(--text);
+  --chart-1: var(--taupe-light);
+  --chart-2: var(--taupe);
+  --chart-3: var(--taupe-dark);
+  --chart-4: var(--sky);
+  --chart-5: var(--text);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--text);
+  --sidebar-primary-foreground: var(--on-dark);
+  --sidebar-accent: var(--shade);
+  --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--text);
+
+  /* Floating navbar — a surface pill with taupe accents from the sculpture */
+  --nav-surface: var(--surface);
+  --nav-ink: var(--text);
+  --nav-muted: var(--text-muted);
+  --flame: var(--taupe-light);
+  --coral: var(--taupe);
+  --ember: var(--taupe-dark);
 }
 
 @theme inline {
+  /* Palette utilities: bg-surface, text-taupe-dark, border-border, … */
+  --color-bg: var(--bg);
+  --color-bg-deep: var(--bg-deep);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-on-dark: var(--on-dark);
+  --color-taupe: var(--taupe);
+  --color-taupe-light: var(--taupe-light);
+  --color-taupe-dark: var(--taupe-dark);
+  --color-shade: var(--shade);
+  --color-sky: var(--sky);
+
+  /* App + shadcn/ui semantics */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -89,44 +131,16 @@
   --color-coral: var(--coral);
   --color-ember: var(--ember);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-instrument-serif);
+  /* Font families: font-sans (body), font-heading, font-display (serif), font-mono */
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-heading);
+  --font-display: var(--font-serif);
+  --font-mono: var(--font-code);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0c0a09;
-    --foreground: #fafaf9;
-    --card: #1c1917;
-    --card-foreground: #fafaf9;
-    --popover: #1c1917;
-    --popover-foreground: #fafaf9;
-    --primary: #fafaf9;
-    --primary-foreground: #1c1917;
-    --secondary: #292524;
-    --secondary-foreground: #fafaf9;
-    --muted: #292524;
-    --muted-foreground: #a8a29e;
-    --accent: #292524;
-    --accent-foreground: #fafaf9;
-    --destructive: #f87171;
-    --border: #292524;
-    --input: #292524;
-    --ring: #d6d3d1;
-    --sidebar: #1c1917;
-    --sidebar-foreground: #fafaf9;
-    --sidebar-primary: #fafaf9;
-    --sidebar-primary-foreground: #1c1917;
-    --sidebar-accent: #292524;
-    --sidebar-accent-foreground: #fafaf9;
-    --sidebar-border: #292524;
-    --sidebar-ring: #d6d3d1;
-  }
 }
 
 @layer base {
@@ -140,13 +154,24 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+    font-family: var(--font-body);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+}
+
+@keyframes liquid-metal-ripple {
+  from {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(4);
   }
 }
 
@@ -168,8 +193,16 @@
 .nav-overlay {
   background-color: var(--nav-surface);
   background-image:
-    radial-gradient(90% 60% at 100% 0%, rgb(195 160 120 / 0.3), transparent 60%),
-    radial-gradient(75% 50% at 0% 100%, rgb(234 217 195 / 0.45), transparent 60%);
+    radial-gradient(
+      90% 60% at 100% 0%,
+      color-mix(in srgb, var(--taupe) 30%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      75% 50% at 0% 100%,
+      color-mix(in srgb, var(--taupe-light) 45%, transparent),
+      transparent 60%
+    );
 }
 
 @media (prefers-reduced-motion: reduce) {

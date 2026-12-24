@@ -25,7 +25,7 @@ const BASE =
 
 const VARIANTS: Record<ActionLinkVariant, string> = {
   primary:
-    "h-12 gap-[10px] rounded-full bg-[var(--sh-fg,var(--foreground))] px-[22px] text-[14.5px] text-[var(--sh-bg,var(--background))] sm:h-[46px]",
+    "h-12 gap-2 rounded-full bg-[var(--sh-fg,var(--foreground))] px-7 text-[15px] text-[var(--sh-bg,var(--background))] sm:h-14 sm:gap-2.5 sm:px-9 sm:text-base",
   text: "gap-2 border-b py-1 text-[14.5px] text-current",
 };
 
@@ -57,7 +57,7 @@ export function ActionLink({
       <ArrowRight
         aria-hidden="true"
         strokeWidth={1.4}
-        className="size-3.5 shrink-0 transition-[translate] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-safe:group-hover:translate-x-[3px] motion-reduce:transition-none"
+        className="size-4 shrink-0 transition-[translate] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-safe:group-hover:translate-x-[3px] motion-reduce:transition-none"
       />
     </>
   );

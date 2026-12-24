@@ -6,16 +6,13 @@ export type HeroAction = {
 };
 
 export type HeroData = {
-  eyebrow: string;
-  /** Use \n for a line break in the headline. */
+  /** Use \n for a deliberate line break in the headline. */
   headline: string;
   /** Text inside the headline to set in the italic display face. */
   headlineAccent: string;
+  /** Use \n for a deliberate line break between phrases. */
   description: string;
   primaryCta: HeroAction;
-  secondaryCta: HeroAction;
-  hint: string;
-  hintTouch: string;
   /** Giant faint word behind the sculpture. Leave empty to hide it. */
   backdropText: string;
   imageAlt: string;
@@ -24,16 +21,12 @@ export type HeroData = {
 };
 
 export const heroData: HeroData = {
-  eyebrow: "Computer Science undergraduate",
-  headline: "Welcome to my portfolio\nI'm Anuchana",
+  headline: "Hi, I'm Shavinda",
   headlineAccent: "Shavinda",
   description:
-    "I'm a Computer Science and Engineering undergraduate at the University of Moratuwa, building accessible and thoughtful digital experiences.",
+    "Computer Science and Engineering undergraduate at the University\nof Moratuwa. I build accessible, thoughtful web experiences.",
   primaryCta: { label: "View my work", href: "/#projects" },
-  secondaryCta: { label: "Get in touch", href: "/#contact" },
-  hint: "Move across the form",
-  hintTouch: "Touch the form",
-  backdropText: "Anuchana",
+  backdropText: "",
   imageAlt: "Abstract sculpture of interwoven metallic filaments and particles",
   imageBackground: "#EAE9E7",
 };

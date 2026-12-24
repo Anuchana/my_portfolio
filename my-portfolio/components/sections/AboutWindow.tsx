@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 
 
@@ -21,11 +22,6 @@ export default function AboutWindow({
     const el = windowRef.current;
     if (!el) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setOpen(true);
-      return;
-    }
-
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -46,7 +42,13 @@ export default function AboutWindow({
         <div ref={windowRef} className="aw-frame" data-open={open}>
           <div className="aw-bezel">
             <div className="aw-glass">
-              <img className="aw-photo" src={photo} alt={aboutMe.photo.alt} />
+              <Image
+                className="aw-photo"
+                src={photo}
+                alt={aboutMe.photo.alt}
+                fill
+                sizes="(max-width: 767px) 320px, 380px"
+              />
               <div className="aw-shade" aria-hidden="true">
                 <span className="aw-handle" />
               </div>
@@ -122,5 +124,8 @@ const css = `
 }
 @media (prefers-reduced-motion:reduce){
   .aw-shade,.aw-photo{transition:none}
+  /* Show the window already open: no scroll-triggered animation */
+  .aw-shade{transform:translateY(-95%)}
+  .aw-photo{transform:scale(1)}
 }
 `;

@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 
 :root {
-  --radius: 0.75rem;
-
   /* ── Colour palette ──────────────────────────────────────────────── */
   --bg: #eae9e5;             /* page background */
   --bg-deep: #e4dfd6;        /* alternate sections (About) — a touch deeper than the hero */
@@ -19,52 +17,14 @@
   --taupe-light: #c4b7a4;    /* dashed lines, shade edge */
   --taupe-dark: #6b5b47;     /* small labels */
 
-  --shade: #e9e4da;          /* window shade */
-  --sky: #c5cfd3;            /* top of window sky */
-
-  --shadow: rgb(40 36 30 / 0.12);
-
   /* ── Typography ──────────────────────────────────────────────────── */
-  /* Loaded once in app/layout.tsx via next/font: Geist (sans),
-     Geist Mono (code) and Instrument Serif (display + italic accent). */
   --font-body: var(--font-geist-sans), "Geist", "Helvetica Neue", Arial, sans-serif;
   --font-heading: var(--font-geist-sans), "Geist", "Helvetica Neue", Arial, sans-serif;
   --font-serif: var(--font-instrument-serif), "Instrument Serif", "Times New Roman", serif;
-  --font-code: var(--font-geist-mono), "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* ── Semantic tokens (mapped to the palette) ─────────────────────── */
+  /* ── Semantic tokens ─────────────────────────────────────────────── */
   --background: var(--bg);
   --foreground: var(--text);
-
-  /* shadcn/ui tokens */
-  --card: var(--surface);
-  --card-foreground: var(--text);
-  --popover: var(--surface);
-  --popover-foreground: var(--text);
-  --primary: var(--text);
-  --primary-foreground: var(--on-dark);
-  --secondary: var(--shade);
-  --secondary-foreground: var(--text);
-  --muted: var(--shade);
-  --muted-foreground: var(--text-muted);
-  --accent: var(--shade);
-  --accent-foreground: var(--text);
-  --destructive: #b91c1c;
-  --input: var(--border);
-  --ring: var(--text);
-  --chart-1: var(--taupe-light);
-  --chart-2: var(--taupe);
-  --chart-3: var(--taupe-dark);
-  --chart-4: var(--sky);
-  --chart-5: var(--text);
-  --sidebar: var(--surface);
-  --sidebar-foreground: var(--text);
-  --sidebar-primary: var(--text);
-  --sidebar-primary-foreground: var(--on-dark);
-  --sidebar-accent: var(--shade);
-  --sidebar-accent-foreground: var(--text);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--text);
 
   /* Floating navbar — a surface pill with taupe accents from the sculpture */
   --nav-surface: var(--surface);
@@ -76,54 +36,10 @@
 }
 
 @theme inline {
-  /* Palette utilities: bg-surface, text-taupe-dark, border-border, … */
-  --color-bg: var(--bg);
-  --color-bg-deep: var(--bg-deep);
-  --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
-  --color-text: var(--text);
-  --color-text-muted: var(--text-muted);
-  --color-on-dark: var(--on-dark);
-  --color-taupe: var(--taupe);
-  --color-taupe-light: var(--taupe-light);
-  --color-taupe-dark: var(--taupe-dark);
-  --color-shade: var(--shade);
-  --color-sky: var(--sky);
-
-  /* App + shadcn/ui semantics */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
   --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Navbar palette */
   --color-nav-surface: var(--nav-surface);
   --color-nav-ink: var(--nav-ink);
   --color-nav-muted: var(--nav-muted);
@@ -131,16 +47,8 @@
   --color-coral: var(--coral);
   --color-ember: var(--ember);
 
-  /* Font families: font-sans (body), font-heading, font-display (serif), font-mono */
   --font-sans: var(--font-body);
-  --font-heading: var(--font-heading);
   --font-display: var(--font-serif);
-  --font-mono: var(--font-code);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
 }
 
 @layer base {
@@ -209,4 +117,515 @@
   .nav-enter {
     animation: none;
   }
+}
+
+@layer components {
+  /* Stack / "Packed for the journey" section */
+  .stack-section {
+    padding: 96px 24px 112px;
+    background: var(--bg-deep);
+    color: var(--text);
+  }
+
+  .stack-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .stack-header {
+    margin-bottom: 44px;
+  }
+
+  .stack-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--text);
+  }
+
+  .stack-title em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.08em;
+    color: var(--taupe-dark);
+  }
+
+  .stack-subtitle {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .stack-list {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .stack-row {
+    display: grid;
+    grid-template-columns: minmax(200px, 340px) minmax(0, 1fr);
+    gap: 12px 48px;
+    align-items: baseline;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stack-category {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .stack-items {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  /* Experience section */
+  .exp-section {
+    padding: 96px 24px 112px;
+    background: var(--bg);
+    color: var(--text);
+    scroll-margin-top: 96px;
+  }
+
+  .exp-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .exp-header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .exp-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(34px, 5vw, 54px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--text);
+  }
+
+  .exp-title em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.08em;
+    color: var(--text);
+  }
+
+  .exp-subtitle {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .exp-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .exp-row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    gap: 28px;
+    align-items: center;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .exp-media {
+    position: relative;
+    width: 112px;
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+  }
+
+  .exp-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .exp-placeholder {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .exp-role {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .exp-summary {
+    margin: 8px 0 0;
+    max-width: 68ch;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .exp-period {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--taupe-dark);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 760px) {
+  .exp-row {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px 20px;
+    align-items: start;
+  }
+
+  .exp-media {
+    width: 96px;
+  }
+
+  .exp-period {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 720px) {
+  .stack-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 20px 0;
+  }
+}
+@layer component {
+    /* Education & Certifications section */
+  .acad-section {
+    padding: 96px 24px 112px;
+    background: var(--bg-deep);
+    color: var(--text);
+    scroll-margin-top: 96px;
+  }
+
+  .acad-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .acad-header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .acad-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(34px, 5vw, 54px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--text);
+  }
+
+  .acad-title em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.08em;
+  }
+
+  .acad-subtitle {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .acad-subheading {
+    margin: 52px 0 0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--taupe-dark);
+  }
+
+  .acad-list {
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .acad-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 28px;
+    align-items: center;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .acad-media {
+    width: 96px;
+    aspect-ratio: 1 / 1;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+  }
+
+  .acad-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .acad-placeholder {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .acad-role {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .acad-institution {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .acad-summary {
+    margin: 10px 0 0;
+    max-width: 68ch;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .acad-badge {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .acad-meta {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .acad-meta code {
+    font-family: inherit;
+    letter-spacing: 0.04em;
+  }
+
+  .acad-link {
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .acad-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .acad-period {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--taupe-dark);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 760px) {
+    .acad-row {
+      grid-template-columns: 80px minmax(0, 1fr);
+      gap: 14px 20px;
+      align-items: start;
+    }
+
+    .acad-media {
+      width: 80px;
+    }
+
+    .acad-period {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+}
+
+@layer component {
+    /* Honors & Achievements section */
+  .honors-section {
+    padding: 96px 24px 112px;
+    background: var(--bg);
+    color: var(--text);
+    scroll-margin-top: 96px;
+  }
+
+  .honors-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .honors-header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .honors-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(34px, 5vw, 54px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--text);
+  }
+
+  .honors-title em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.08em;
+  }
+
+  .honors-subtitle {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .honors-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .honors-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 28px;
+    align-items: center;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .honors-badge {
+    width: 96px;
+    aspect-ratio: 1 / 1;
+    border-radius: 22px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .honors-role {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .honors-issuer {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .honors-summary {
+    margin: 10px 0 0;
+    max-width: 68ch;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .honors-period {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--taupe-dark);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 760px) {
+    .honors-row {
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: 14px 20px;
+      align-items: start;
+    }
+
+    .honors-badge {
+      width: 76px;
+      font-size: 26px;
+    }
+
+    .honors-period {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+
 }

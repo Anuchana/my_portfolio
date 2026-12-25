@@ -1,3 +1,4 @@
+
 export interface StackCategory {
   category: string;
   items: string[];
@@ -6,33 +7,48 @@ export interface StackCategory {
 export const myStack: StackCategory[] = [
   {
     category: "Languages",
-    items: ["C", "C++", "Python", "Go", "TypeScript", "SQL", "Java"],
+    items: ["C", "C++", "Python", "Java", "TypeScript", "SQL", "Assembly"],
   },
   {
     category: "Frameworks & libraries",
-    items: ["React", "Next.js", "LangGraph", "Astro", "FastAPI", "Django"],
+    items: ["React", "Next.js", "Django", "FastAPI", "Spring Boot"],
   },
   {
     category: "Development tools",
-    items: ["Git", "Docker", "VS Code", "CMake"],
+    items: ["Git", "Docker", "VS Code", "IntelliJ IDEA", "Vivado"],
   },
   {
     category: "Databases",
-    items: ["PostgreSQL", "Redis", "SQLite", "MariaDB"],
+    items: ["PostgreSQL", "MySQL", "MariaDB", "SQLite"],
   },
   {
-    category: "Platforms",
-    items: ["Linux", "AWS", "Azure", "Raspberry Pi", "Basys 3"],
+    category: "Cloud & deployment",
+    items: ["Microsoft Azure", "Google Cloud", "Vercel"],
   },
   {
-    category: "Engineering practices",
+    category: "Engineering concepts",
     items: [
-      "Testing",
+      "Data Structures & Algorithms",
+      "Object-Oriented Programming",
+      "Database Design",
+      "System Architecture",
+      "Operating Systems",
+      "Computer Networks",
+      "REST API Design",
       "CI/CD",
-      "API design",
-      "Backend development",
-      "Database design",
-      "Software architecture",
+      "Containerization",
+    ],
+  },
+  {
+    category: "Areas of exploration",
+    items: [
+      "Cybersecurity",
+      "DevOps",
+      "Cloud Infrastructure",
+      "Aerospace Computing",
+      "Orbital Mechanics",
+      "Satellite Data",
+      "Machine Learning",
     ],
   },
 ];

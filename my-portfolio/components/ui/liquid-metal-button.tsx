@@ -10,7 +10,7 @@ import {
 import type { CSSProperties, MouseEvent } from "react";
 import Link from "next/link";
 import { liquidMetalFragmentShader, ShaderMount } from "@paper-design/shaders";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -51,11 +51,10 @@ const SPEED_HOVER = 1;
 const SPEED_CLICK = 2.4;
 const RIPPLE_DURATION = 600;
 
-export type LiquidMetalButtonSize = "sm" | "md" | "lg";
-export type LiquidMetalButtonViewMode = "text" | "icon";
+export type LiquidMetalButtonSize = "md" | "lg";
 
 export type LiquidMetalButtonProps = {
-  /** Button text. In icon mode it doubles as the accessible name. */
+  /** Button text. */
   label?: string;
   /** When set, renders a link instead of a button. */
   href?: string;
@@ -66,10 +65,8 @@ export type LiquidMetalButtonProps = {
   external?: boolean;
   download?: boolean | string;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
-  /** "text" shows the label; "icon" shows the sparkle mark only. */
-  viewMode?: LiquidMetalButtonViewMode;
   size?: LiquidMetalButtonSize;
-  /** Show a trailing arrow after the label in text mode. */
+  /** Show a trailing arrow after the label. */
   showArrow?: boolean;
   /** Native button type used when no `href` is provided. */
   type?: "button" | "submit" | "reset";
@@ -87,7 +84,6 @@ type SizeClasses = {
 };
 
 const TEXT_SIZES: Record<LiquidMetalButtonSize, SizeClasses> = {
-  sm: { root: "text-sm", stage: "h-10 px-5", gap: "gap-1.5", icon: "size-3.5" },
   md: {
     root: "text-[15px]",
     stage: "h-11 px-6",
@@ -100,12 +96,6 @@ const TEXT_SIZES: Record<LiquidMetalButtonSize, SizeClasses> = {
     gap: "gap-2 sm:gap-2.5",
     icon: "size-4",
   },
-};
-
-const ICON_SIZES: Record<LiquidMetalButtonSize, SizeClasses> = {
-  sm: { root: "", stage: "size-10", gap: "", icon: "size-4" },
-  md: { root: "", stage: "size-11", gap: "", icon: "size-4" },
-  lg: { root: "", stage: "size-12 sm:size-14", gap: "", icon: "size-[18px]" },
 };
 
 const RIM_SHADOW =
@@ -138,8 +128,8 @@ export function LiquidMetalButton({
   label = "Get Started",
   href,
   external = false,
+  download,
   onClick,
-  viewMode = "text",
   size = "md",
   showArrow = false,
   type = "button",
@@ -241,12 +231,7 @@ export function LiquidMetalButton({
   const isAnchor = isLink && (external || PROTOCOL_LINK.test(href));
   const opensInNewTab = isLink && external && !NO_NEW_TAB.test(href);
 
-  const accessibleLabel =
-    viewMode === "icon"
-      ? `${ariaLabel ?? label}${opensInNewTab ? " (opens in a new tab)" : ""}`
-      : ariaLabel;
-
-  const sizeClasses = viewMode === "icon" ? ICON_SIZES[size] : TEXT_SIZES[size];
+  const sizeClasses = TEXT_SIZES[size];
   const rootClasses = cn(
     "group relative inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-full font-sans font-medium tracking-[-0.01em] no-underline",
     "transition-[scale] duration-150 ease-out motion-safe:active:scale-[0.985] motion-reduce:transition-none",
@@ -292,34 +277,24 @@ export function LiquidMetalButton({
       <span
         className={cn(
           "relative z-30 flex items-center justify-center text-[var(--on-dark,#f5f2ec)] [text-shadow:0_1px_2px_rgba(0,0,0,0.55)]",
-          viewMode === "text" && sizeClasses.gap,
+          sizeClasses.gap,
         )}
         style={{ transform: "translateZ(20px)" }}
       >
-        {viewMode === "icon" ? (
-          <Sparkles
+        {label}
+        {showArrow ? (
+          <ArrowRight
             aria-hidden="true"
-            strokeWidth={1.75}
-            className={sizeClasses.icon}
+            strokeWidth={1.5}
+            className={cn(
+              "shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none",
+              sizeClasses.icon,
+            )}
           />
-        ) : (
-          <>
-            {label}
-            {showArrow ? (
-              <ArrowRight
-                aria-hidden="true"
-                strokeWidth={1.5}
-                className={cn(
-                  "shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none",
-                  sizeClasses.icon,
-                )}
-              />
-            ) : null}
-            {opensInNewTab ? (
-              <span className="sr-only"> (opens in a new tab)</span>
-            ) : null}
-          </>
-        )}
+        ) : null}
+        {opensInNewTab ? (
+          <span className="sr-only"> (opens in a new tab)</span>
+        ) : null}
       </span>
 
       {/* Click ripples, clipped to the pill above every layer */}
@@ -357,7 +332,7 @@ export function LiquidMetalButton({
     onPointerEnter: () => setHovered(true),
     onPointerLeave: () => setHovered(false),
     onPointerCancel: () => setHovered(false),
-    "aria-label": accessibleLabel,
+    "aria-label": ariaLabel,
   };
 
   if (isLink) {
@@ -369,6 +344,7 @@ export function LiquidMetalButton({
           {...(opensInNewTab
             ? { target: "_blank", rel: "noopener noreferrer" }
             : {})}
+          {...(download ? { download } : {})}
         >
           {content}
         </a>
@@ -376,7 +352,7 @@ export function LiquidMetalButton({
     }
 
     return (
-      <Link href={href} {...sharedProps}>
+      <Link href={href} {...sharedProps} {...(download ? { download } : {})}>
         {content}
       </Link>
     );

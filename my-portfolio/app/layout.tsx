@@ -1,16 +1,14 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { cacheLife } from "next/cache";
+import { Geist, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
+import Footer from "@/components/ui/footer";
 import { Navbar1 } from "@/components/ui/navbar-1";
+import { siteDescription, siteName, siteTitle, siteUrl } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -22,16 +20,68 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Shavinda | Computer Science Undergraduate",
-  description:
-    "Portfolio of Shavinda, a Computer Science and Engineering undergraduate at the University of Moratuwa.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: siteTitle,
+    template: `%s | ${siteName}`,
+  },
+  description: siteDescription,
+  applicationName: `${siteName} Portfolio`,
+  authors: [{ name: siteName }],
+  creator: siteName,
+  keywords: [
+    "Shyavinda",
+    "portfolio",
+    "computer science",
+    "software engineering",
+    "full-stack developer",
+    "University of Moratuwa",
+    "Sri Lanka",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    siteName,
+    title: siteTitle,
+    description: siteDescription,
+    url: siteUrl,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+  },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export const viewport: Viewport = {
+  themeColor: "#eae9e5",
+  colorScheme: "light",
+};
+
+async function getCopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const year = await getCopyrightYear();
+
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <a
@@ -42,6 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Navbar1 />
         {children}
+        <Footer year={year} />
       </body>
     </html>
   );

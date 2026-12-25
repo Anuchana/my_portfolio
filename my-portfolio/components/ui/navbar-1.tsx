@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { navigation } from "@/content/navigation";
 import { cn } from "@/lib/utils";
 
@@ -35,12 +37,7 @@ function BrandLink({
         className,
       )}
     >
-      <span
-        translate="no"
-        className="font-display text-[1.625rem] leading-none tracking-[-0.01em] lg:text-[1.875rem]"
-      >
-        {navigation.name}
-      </span>
+      <BrandLogo className="h-8 w-auto text-nav-ink transition-colors duration-200 group-hover:text-taupe-dark lg:h-9" />
     </Link>
   );
 }
@@ -59,7 +56,7 @@ function ResumeLink({
       rel="noopener noreferrer"
       onClick={onClick}
       className={cn(
-        "group inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-nav-ink px-6 text-[15px] font-medium text-nav-surface shadow-[0_8px_20px_-10px_rgba(21,21,20,0.6)] transition-[background-color,scale] duration-200 hover:bg-nav-ink/90 motion-safe:active:scale-[0.98]",
+        "group inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-nav-ink px-5 text-sm font-medium text-nav-surface shadow-[0_8px_20px_-10px_rgba(21,21,20,0.6)] transition-[background-color,scale] duration-200 hover:bg-nav-ink/90 motion-safe:active:scale-[0.98]",
         FOCUS_RING,
         className,
       )}
@@ -77,13 +74,41 @@ function ResumeLink({
 export function Navbar1() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const pathname = usePathname();
+  const currentSection = pathname.startsWith("/projects")
+    ? "/#projects"
+    : activeSection;
   const shouldReduceMotion = useReducedMotion() ?? false;
   const menuId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const scrollLockRef = useRef<number | null>(null);
+  const scheduleUpdateRef = useRef<() => void>(() => {});
 
   const closeMenu = useCallback(() => setIsOpen(false), []);
+
+  // Keep the clicked link active while the browser smooth-scrolls to it, so the
+  // scroll-spy does not flicker through the sections passed on the way.
+  const activateSection = useCallback((href: string) => {
+    setActiveSection(href);
+    if (scrollLockRef.current !== null) {
+      window.clearTimeout(scrollLockRef.current);
+    }
+    // Fallback for browsers without `scrollend`; `scrollend` releases it sooner.
+    scrollLockRef.current = window.setTimeout(() => {
+      scrollLockRef.current = null;
+      scheduleUpdateRef.current();
+    }, 2500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (scrollLockRef.current !== null) {
+        window.clearTimeout(scrollLockRef.current);
+      }
+    };
+  }, []);
 
   // Close the mobile menu when the viewport grows past the desktop breakpoint.
   useEffect(() => {
@@ -98,6 +123,9 @@ export function Navbar1() {
 
   // Highlight the nav link for the section currently crossing the top of the viewport.
   useEffect(() => {
+    // Project detail pages have no home sections; currentSection handles them.
+    if (pathname.startsWith("/projects")) return;
+
     const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (section): section is HTMLElement => section !== null,
     );
@@ -106,6 +134,7 @@ export function Navbar1() {
     let frame = 0;
     const update = () => {
       frame = 0;
+      if (scrollLockRef.current !== null) return;
       const threshold = 160;
       const atBottom =
         window.innerHeight + window.scrollY >=
@@ -120,21 +149,31 @@ export function Navbar1() {
         }
       }
 
-      setActiveSection(current ? `#${current.id}` : null);
+      setActiveSection(current ? `/#${current.id}` : null);
     };
     const scheduleUpdate = () => {
       if (frame === 0) frame = window.requestAnimationFrame(update);
     };
+    const releaseScrollLock = () => {
+      if (scrollLockRef.current === null) return;
+      window.clearTimeout(scrollLockRef.current);
+      scrollLockRef.current = null;
+      scheduleUpdate();
+    };
 
+    scheduleUpdateRef.current = scheduleUpdate;
     scheduleUpdate();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("scrollend", releaseScrollLock);
     return () => {
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("scrollend", releaseScrollLock);
+      scheduleUpdateRef.current = () => {};
       if (frame !== 0) window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [pathname]);
 
   // While the mobile dialog is open: lock page scroll, trap focus, close on Escape.
   useEffect(() => {
@@ -184,7 +223,7 @@ export function Navbar1() {
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] sm:pt-[max(1.5rem,env(safe-area-inset-top))]">
       <nav
         aria-label="Primary"
-        className="nav-enter pointer-events-auto relative z-10 flex w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-nav-ink/[0.07] bg-nav-surface/90 py-2 pl-5 pr-2 text-nav-ink shadow-[0_18px_40px_-20px_rgba(28,25,23,0.4),0_2px_10px_rgba(28,25,23,0.05)] backdrop-blur-xl backdrop-saturate-150 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-2 lg:py-3 lg:pl-8 lg:pr-[22px]"
+        className="nav-enter pointer-events-auto relative z-10 flex w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-white/60 bg-nav-surface/65 py-1.5 pl-5 pr-1.5 text-nav-ink shadow-[0_18px_40px_-20px_rgba(28,25,23,0.35),0_2px_10px_rgba(28,25,23,0.05),inset_0_1px_0_rgba(255,255,255,0.75)] ring-1 ring-nav-ink/[0.06] backdrop-blur-2xl backdrop-saturate-150 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-2 lg:py-2 lg:pl-7 lg:pr-2"
       >
         <BrandLink
           className="justify-self-start"
@@ -193,23 +232,35 @@ export function Navbar1() {
 
         <ul className="hidden items-center gap-2 lg:flex">
           {navigation.links.map((link) => {
-            const isActive = activeSection === link.href;
+            const isActive = currentSection === link.href;
 
             return (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  onClick={() => setActiveSection(link.href)}
+                  onClick={() => activateSection(link.href)}
                   aria-current={isActive ? "location" : undefined}
                   className={cn(
-                    "inline-flex items-center rounded-full px-4 py-2 text-[15px] font-medium transition-colors duration-200",
+                    "relative inline-flex items-center rounded-full px-4 py-1.5 text-[15px] font-medium transition-colors duration-200",
                     FOCUS_RING,
                     isActive
-                      ? "bg-gradient-to-r from-flame/80 to-coral/40 text-nav-ink"
+                      ? "text-nav-ink"
                       : "text-nav-muted hover:bg-nav-ink/[0.055] hover:text-nav-ink",
                   )}
                 >
-                  {link.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-bg-footer/90 shadow-[0_8px_18px_-12px_rgba(21,21,20,0.65)] ring-1 ring-nav-ink/10 backdrop-blur-sm"
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 380, damping: 32 }
+                      }
+                    />
+                  )}
+                  <span className="relative z-10">{link.label}</span>
                 </Link>
               </li>
             );
@@ -228,7 +279,7 @@ export function Navbar1() {
           aria-controls={menuId}
           onClick={() => setIsOpen(true)}
           className={cn(
-            "grid size-11 place-items-center rounded-full text-nav-ink transition-colors duration-200 hover:bg-nav-ink/[0.06] lg:hidden",
+            "grid size-10 place-items-center rounded-full text-nav-ink transition-colors duration-200 hover:bg-nav-ink/[0.06] lg:hidden",
             FOCUS_RING,
           )}
         >
@@ -278,7 +329,9 @@ export function Navbar1() {
 
             <nav aria-label="Mobile primary" className="mt-10">
               <ul className="divide-y divide-nav-ink/10 border-y border-nav-ink/10">
-                {navigation.links.map((link, index) => (
+                {navigation.links.map((link, index) => {
+                  const isActive = currentSection === link.href;
+                  return (
                   <motion.li
                     key={link.href}
                     initial={shouldReduceMotion ? false : { opacity: 0, x: 24 }}
@@ -292,25 +345,41 @@ export function Navbar1() {
                     <Link
                       href={link.href}
                       onClick={() => {
-                        setActiveSection(link.href);
+                        activateSection(link.href);
                         closeMenu();
                       }}
-                      aria-current={
-                        activeSection === link.href ? "location" : undefined
-                      }
+                      aria-current={isActive ? "location" : undefined}
                       className={cn(
-                        "group flex min-h-16 items-center justify-between gap-4 py-4 font-display text-[2rem] leading-none text-nav-ink transition-colors duration-200 hover:text-ember",
+                        "group flex min-h-16 items-center justify-between gap-4 py-4 font-display text-[2rem] leading-none transition-colors duration-200",
                         FOCUS_RING,
+                        isActive
+                          ? "text-taupe-dark"
+                          : "text-nav-ink hover:text-ember",
                       )}
                     >
-                      {link.label}
+                      <span className="flex items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "size-2 rounded-full bg-taupe-dark transition-opacity duration-200",
+                            isActive ? "opacity-100" : "opacity-0",
+                          )}
+                        />
+                        {link.label}
+                      </span>
                       <ArrowRight
                         aria-hidden="true"
-                        className="size-5 shrink-0 text-nav-ink/35 transition-[translate,color] duration-200 group-hover:text-ember motion-safe:group-hover:translate-x-1"
+                        className={cn(
+                          "size-5 shrink-0 transition-[translate,color] duration-200 motion-safe:group-hover:translate-x-1",
+                          isActive
+                            ? "text-taupe-dark"
+                            : "text-nav-ink/35 group-hover:text-ember",
+                        )}
                       />
                     </Link>
                   </motion.li>
-                ))}
+                  );
+                })}
               </ul>
             </nav>
 

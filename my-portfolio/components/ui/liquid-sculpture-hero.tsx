@@ -10,12 +10,11 @@
  *
  * Adapted for this portfolio: the built-in navbar was removed in favour of
  * the floating Navbar1 in the root layout, the primary CTA uses the reusable
- * LiquidMetalButton, the secondary CTA uses ActionLink, and the sculpture
- * images are served locally from /public.
+ * LiquidMetalButton, the hero is light-only, and the sculpture images are
+ * served locally from /public.
  */
 
 import * as React from "react"
-import { ActionLink } from "@/components/ui/action-link"
 import { LiquidMetalButton } from "@/components/ui/liquid-metal-button"
 
 /* ────────────────────────────────────────────────────────────────────
@@ -1030,41 +1029,27 @@ export interface SculptureHeroLink {
 }
 
 export interface SculptureHeroProps {
-  /** Sculpture image (light theme). Must be CORS-enabled when hosted on another domain. */
+  /** Sculpture image. Must be CORS-enabled when hosted on another domain. */
   src?: string
-  /** Optional image for the dark theme. */
-  darkSrc?: string
-  /** Optional image for phones (portrait layouts), light and dark. */
+  /** Optional image for phones (portrait layouts). */
   mobileSrc?: string
-  mobileDarkSrc?: string
   imageAlt?: string
   /** Only for images without transparency: the flat background colour inside the image. */
   imageBackground?: string
 
-  eyebrow?: string
   headline?: string
   /** Words of the headline to set in the italic accent face. */
   headlineAccent?: string
   body?: string
   primaryCta?: SculptureHeroLink
-  /** Pass null to render the primary CTA alone. */
-  secondaryCta?: SculptureHeroLink | null
-  hint?: string
-  hintTouch?: string
 
-  /** Light-theme background. */
+  /** Hero background. */
   background?: string
-  /** Dark-theme background. */
-  darkBackground?: string
-  /** Theme on load. */
-  theme?: "light" | "dark"
   textColor?: string
   accentColor?: string
   headingFont?: string
   accentFont?: string
   bodyFont?: string
-  /** Load the default Google Fonts (Geist + Instrument Serif, both OFL). */
-  loadFonts?: boolean
 
   /** 1 = default size for the breakpoint. */
   sculptureScale?: number
@@ -1108,28 +1093,21 @@ export interface SculptureHeroProps {
   height?: string
   /** Giant faint word behind the sculpture. Empty to hide. */
   backdropText?: string
-  showCredit?: boolean
   className?: string
   style?: React.CSSProperties
 }
 
 const DEFAULTS = {
   src: "/images/hero/sculpture-light.webp",
-  darkSrc: "/images/hero/sculpture-dark.webp",
   mobileSrc: "/images/hero/sculpture-mobile-light.webp",
-  mobileDarkSrc: "/images/hero/sculpture-mobile-dark.webp",
   imageAlt: "Abstract sculpture of interwoven metallic filaments and particles",
   imageBackground: "#EAE9E7",
-  eyebrow: "Independent studio — Est. 2019",
   headline: "Form that\nanswers back.",
   headlineAccent: "answers back.",
   body: "We shape products, identities and spaces with the precision of engineering and the patience of craft — work that holds up under attention.",
   primaryCta: { label: "Start a project", href: "#" } as SculptureHeroLink,
-  secondaryCta: { label: "Selected work", href: "#" } as SculptureHeroLink,
-  hint: "Move across the form",
-  hintTouch: "Touch the form",
+  backdropText: "",
   background: "#EBE9E5",
-  darkBackground: "#111110",
   textColor: "#151514",
   accentColor: "#151514",
   headingFont: "'Geist', 'Helvetica Neue', Arial, sans-serif",
@@ -1194,18 +1172,10 @@ const CSS = `
 .sh-root[data-swap="1"] .sh-fallback{opacity:0;transition-duration:.25s}
 .sh-backdrop{position:absolute;left:50%;z-index:0;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;user-select:none;
   font-family:var(--sh-head);font-weight:600;letter-spacing:-.06em;line-height:.8;color:color-mix(in srgb,var(--sh-fg) 5%,transparent)}
-.sh-hint{position:absolute;z-index:1;transform:translate(-50%,0);display:flex;align-items:center;gap:10px;white-space:nowrap;
-  font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.5;pointer-events:none;transition:opacity .8s ease}
-.sh-hint::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:sh-pulse 2.4s ease-in-out infinite}
-.sh-root[data-touched="1"] .sh-hint{opacity:0}
-@keyframes sh-pulse{0%,100%{transform:scale(.6);opacity:.45}50%{transform:scale(1);opacity:1}}
 .sh-spacer{flex:1 1 auto;min-height:0}
 .sh-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;
   padding:0 clamp(20px,4cqw,48px) clamp(32px,7.2cqh,56px)}
 .sh-copy{display:flex;flex-direction:column;align-items:center;max-width:min(100%,44rem)}
-.sh-eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.62;margin:0 0 clamp(14px,1.6cqw,22px);
-  display:flex;align-items:center;justify-content:center;gap:12px}
-.sh-eyebrow::before{content:"";width:28px;height:1px;background:currentColor;opacity:.7}
 .sh-h1{font-family:var(--sh-head);font-weight:500;font-size:clamp(40px,min(5cqw,10.5cqh),112px);line-height:.95;letter-spacing:-.045em;margin:0;
   text-wrap:balance}
 .sh-h1 .sh-line{display:block}
@@ -1214,22 +1184,16 @@ const CSS = `
   max-width:40rem;opacity:.7;text-wrap:pretty;white-space:pre-line}
 .sh-ctas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px;margin-top:clamp(24px,4.4cqh,36px)}
 .sh-root a:focus-visible{outline:2px solid var(--sh-fg);outline-offset:4px}
-.sh-credit{position:absolute;z-index:2;right:clamp(20px,3.2cqw,48px);bottom:10px;font-size:10px;letter-spacing:.06em;
-  color:inherit;opacity:.38;text-decoration:none}
-.sh-credit:hover{opacity:.8}
 @container (max-width:1023px){
   .sh-h1{font-size:clamp(40px,min(8.2cqw,9cqh),88px)}
 }
 @container (max-width:639px){
   .sh-h1{font-size:clamp(36px,min(11.5cqw,7.2cqh),60px);line-height:.94}
   .sh-body{font-size:15px;line-height:1.62;margin-top:18px}
-  .sh-eyebrow{font-size:11px}
   .sh-ctas{gap:18px;margin-top:24px}
   .sh-content{padding-bottom:clamp(24px,4.8cqh,36px)}
-  .sh-credit{right:auto;left:50%;transform:translateX(-50%)}
 }
 @media (prefers-reduced-motion:reduce){
-  .sh-hint::before{animation:none}
   .sh-canvas,.sh-fallback{transition:none}
 }
 `
@@ -1237,20 +1201,6 @@ const CSS = `
 /* ────────────────────────────────────────────────────────────────────
    Component
    ──────────────────────────────────────────────────────────────────── */
-
-let fontsInjected = false
-function injectFonts() {
-  if (fontsInjected || typeof document === "undefined") return
-  fontsInjected = true
-  const id = "sh-fonts"
-  if (document.getElementById(id)) return
-  const l = document.createElement("link")
-  l.id = id
-  l.rel = "stylesheet"
-  l.href =
-    "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
-  document.head.appendChild(l)
-}
 
 function useMediaQuery(query: string) {
   const subscribe = React.useCallback(
@@ -1296,28 +1246,19 @@ function renderHeadline(text: string, accent: string) {
 export default function SculptureHero(props: SculptureHeroProps) {
   const {
     src = DEFAULTS.src,
-    darkSrc = DEFAULTS.darkSrc,
     mobileSrc = DEFAULTS.mobileSrc,
-    mobileDarkSrc = DEFAULTS.mobileDarkSrc,
     imageAlt = DEFAULTS.imageAlt,
     imageBackground = DEFAULTS.imageBackground,
-    eyebrow = DEFAULTS.eyebrow,
     headline = DEFAULTS.headline,
     headlineAccent = DEFAULTS.headlineAccent,
     body = DEFAULTS.body,
     primaryCta = DEFAULTS.primaryCta,
-    secondaryCta = DEFAULTS.secondaryCta,
-    hint = DEFAULTS.hint,
-    hintTouch = DEFAULTS.hintTouch,
-    background: lightBackground = DEFAULTS.background,
-    darkBackground = DEFAULTS.darkBackground,
-    theme = "light",
+    background = DEFAULTS.background,
     textColor,
     accentColor,
     headingFont = DEFAULTS.headingFont,
     accentFont = DEFAULTS.accentFont,
     bodyFont = DEFAULTS.bodyFont,
-    loadFonts = true,
     sculptureScale = 1,
     mobileSculptureScale = 1,
     sculptureX = 0,
@@ -1339,8 +1280,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
     speed = 1,
     intro = false,
     height = "100svh",
-    backdropText = "forma",
-    showCredit = true,
+    backdropText = DEFAULTS.backdropText,
     className,
     style,
   } = props
@@ -1348,13 +1288,11 @@ export default function SculptureHero(props: SculptureHeroProps) {
   const rootRef = React.useRef<HTMLElement>(null)
   const stageRef = React.useRef<HTMLDivElement>(null)
   const imgRef = React.useRef<HTMLImageElement>(null)
-  const hintRef = React.useRef<HTMLDivElement>(null)
   const contentRef = React.useRef<HTMLDivElement>(null)
   const backdropRef = React.useRef<HTMLDivElement>(null)
   const engineRef = React.useRef<LiquidEngine | null>(null)
   const aspectRef = React.useRef(1983 / 793)
   const headingId = React.useId()
-  const isTouch = useMediaQuery("(hover: none), (pointer: coarse)")
   const isMobile = useMediaQuery("(max-width: 639px)")
 
   const layoutRef = React.useRef({ scale: sculptureScale, mobileScale: mobileSculptureScale, x: sculptureX, y: sculptureY })
@@ -1367,23 +1305,15 @@ export default function SculptureHero(props: SculptureHeroProps) {
     }
   }, [sculptureScale, mobileSculptureScale, sculptureX, sculptureY])
 
-  const mode = theme
-  const background = mode === "dark" ? darkBackground : lightBackground
   const bgRgb = React.useMemo(() => hexToRgb(background, [0.92, 0.91, 0.9]), [background])
-  // text follows the background unless set: light on dark grounds, dark on light ones
-  const darkBg = bgRgb[0] * 0.2126 + bgRgb[1] * 0.7152 + bgRgb[2] * 0.0722 < 0.45
-  const fg = textColor || (darkBg ? "#F1EFEA" : DEFAULTS.textColor)
+  const fg = textColor || DEFAULTS.textColor
   const acc = accentColor || fg
   const imgBgRgb = React.useMemo(
     () => (imageBackground ? hexToRgb(imageBackground, [0.918, 0.914, 0.906]) : null),
     [imageBackground]
   )
-  // pick the image for the current theme and layout, falling back sensibly
-  const activeSrc =
-    (isMobile && mode === "dark" && (mobileDarkSrc || darkSrc)) ||
-    (isMobile && mode === "light" && mobileSrc) ||
-    (mode === "dark" && darkSrc) ||
-    src
+  // pick the image for the current layout, falling back sensibly
+  const activeSrc = isMobile && mobileSrc ? mobileSrc : src
 
   const engineOpts = React.useCallback(
     (rm: boolean): EngineOptions => ({
@@ -1431,10 +1361,6 @@ export default function SculptureHero(props: SculptureHeroProps) {
     engineOptsRef.current = engineOpts
   }, [engineOpts])
 
-  React.useEffect(() => {
-    if (loadFonts) injectFonts()
-  }, [loadFonts])
-
   const relayout = React.useCallback(() => {
     const root = rootRef.current
     if (!root) return
@@ -1459,13 +1385,6 @@ export default function SculptureHero(props: SculptureHeroProps) {
       img.style.top = rect.y + "px"
       img.style.width = rect.w + "px"
       img.style.height = rect.h + "px"
-    }
-    const hintEl = hintRef.current
-    if (hintEl) {
-      // the portrait phone sculpture runs into the copy: no room for the cue there
-      hintEl.style.display = mob && aspectRef.current < 1.3 ? "none" : ""
-      hintEl.style.left = clamp(rect.x + rect.w / 2, 80, w - 80) + "px"
-      hintEl.style.top = Math.min(rect.y + rect.h * 0.95, band.bottom - 20) + "px"
     }
     engineRef.current?.resize(w, h, rect)
   }, [topInset])
@@ -1508,24 +1427,15 @@ export default function SculptureHero(props: SculptureHeroProps) {
       const b = root.getBoundingClientRect()
       return [e.clientX - b.left, e.clientY - b.top] as const
     }
-    let touched = false
-    const markTouched = () => {
-      if (!touched) {
-        touched = true
-        root.dataset.touched = "1"
-      }
-    }
     const onMove = (e: PointerEvent) => {
       const [x, y] = pos(e)
       const touch = e.pointerType === "touch"
       if (touch && e.buttons === 0 && e.pressure === 0) return
       engine?.pointer("move", x, y, touch)
-      markTouched()
     }
     const onDown = (e: PointerEvent) => {
       const [x, y] = pos(e)
       engine?.pointer("down", x, y, e.pointerType === "touch")
-      markTouched()
     }
     const onUp = (e: PointerEvent) => {
       const [x, y] = pos(e)
@@ -1623,8 +1533,6 @@ export default function SculptureHero(props: SculptureHeroProps) {
     "--sh-h": height,
   } as React.CSSProperties
 
-  const hintText = isTouch ? hintTouch : hint
-
   return (
     <section
       ref={rootRef}
@@ -1645,48 +1553,25 @@ export default function SculptureHero(props: SculptureHeroProps) {
       </div>
       <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{imageAlt}</span>
 
-      {interactive && hintText ? (
-        <div ref={hintRef} className="sh-hint" aria-hidden="true">
-          {hintText}
-        </div>
-      ) : null}
-
       <div className="sh-spacer" />
 
       <div ref={contentRef} className="sh-content">
         <div className="sh-copy">
-          {eyebrow ? <p className="sh-eyebrow">{eyebrow}</p> : null}
           <h1 id={headingId} className="sh-h1">{renderHeadline(headline, headlineAccent)}</h1>
           {body ? <p className="sh-body">{body}</p> : null}
-          {(primaryCta && primaryCta.label) || (secondaryCta && secondaryCta.label) ? (
+          {primaryCta && primaryCta.label ? (
             <div className="sh-ctas">
-              {primaryCta && primaryCta.label ? (
-                <LiquidMetalButton
-                  label={primaryCta.label}
-                  href={primaryCta.href}
-                  external={primaryCta.external}
-                  size="lg"
-                  showArrow
-                />
-              ) : null}
-              {secondaryCta && secondaryCta.label ? (
-                <ActionLink
-                  label={secondaryCta.label}
-                  href={secondaryCta.href}
-                  external={secondaryCta.external}
-                  variant="text"
-                />
-              ) : null}
+              <LiquidMetalButton
+                label={primaryCta.label}
+                href={primaryCta.href}
+                external={primaryCta.external}
+                size="lg"
+                showArrow
+              />
             </div>
           ) : null}
         </div>
       </div>
-
-      {showCredit && (
-        <a className="sh-credit" href="https://guglielmogiannattasio.it" target="_blank" rel="noopener noreferrer">
-          by guglielmogiannattasio.it
-        </a>
-      )}
     </section>
   )
 }

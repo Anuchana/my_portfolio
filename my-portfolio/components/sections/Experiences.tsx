@@ -1,53 +1,39 @@
-"use client";
-
-import * as React from "react";
-import { experiences, type ExperienceItem } from "@/data/experiences";
-
-function ExperienceMedia({ item }: { item: ExperienceItem }) {
-  const [failed, setFailed] = React.useState(false);
-
-  return (
-    <div className="exp-media" aria-hidden={!item.logo || failed}>
-      {item.logo && !failed ? (
-        <img
-          src={item.logo}
-          alt={item.role}
-          loading="lazy"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <span className="exp-placeholder">{item.placeholderLabel ?? "Logo"}</span>
-      )}
-    </div>
-  );
-}
+import Container from "@/components/ui/container";
+import RowMedia from "@/components/ui/row-media";
+import { experiences } from "@/data/experiences";
 
 export default function Experience() {
   return (
-    <section id="experience" className="exp-section">
-      <div className="exp-wrap">
-        <header className="exp-header">
-          <h2 className="exp-title">
+    <section id="experience" className="section section--base">
+      <Container>
+        <header className="section-head">
+          <h2 className="section-title">
             The Experiences <em>Along the Way</em>
           </h2>
-          <p className="exp-subtitle">
+          <p className="section-subtitle">
             Places I&apos;ve contributed, built, and learned along the way.
           </p>
         </header>
 
-        <ul className="exp-list">
+        <ul className="section-list">
           {experiences.map((item) => (
-            <li key={item.id} className="exp-row">
-              <ExperienceMedia item={item} />
+            <li key={item.id} className="row row--wide">
+              <RowMedia
+                src={item.logo}
+                alt={item.role}
+                placeholder={item.placeholderLabel ?? "Logo"}
+                wide
+              />
               <div>
-                <h3 className="exp-role">{item.role}</h3>
-                <p className="exp-summary">{item.summary}</p>
+                <h3 className="row-title">{item.role}</h3>
+                <p className="row-sub">{item.organization}</p>
+                <p className="row-summary">{item.summary}</p>
               </div>
-              <span className="exp-period">{item.period}</span>
+              <span className="row-period">{item.period}</span>
             </li>
           ))}
         </ul>
-      </div>
+      </Container>
     </section>
   );
 }

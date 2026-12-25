@@ -9,30 +9,22 @@ export interface HonorItem {
 
 export const honors: HonorItem[] = [
   {
-    id: "national-hackathon",
+    id: "first-class",
     index: "01",
-    title: "1st Place — National Hackathon / Competition",
-    issuer: "Organizing Body · Sri Lanka",
+    title: "First Class Academic Standing",
+    issuer: "Department of Computer Science & Engineering · University of Moratuwa",
+    period: "2025-present",
+    summary:
+      "Achieved a cumulative GPA of 3.71/4.00 across the first three semesters of the Computer Science and Engineering programme, maintaining First Class academic standing.",
+  },
+  {
+    id: "sixth",
+    index: "02",
+    title: "6th Place – Cypher 4.0",
+    issuer: "IEEE Kothalawela Defence University",
     period: "2026",
     summary:
-      "Led a team of four to design and ship a working full-stack prototype within 24 hours, winning first place out of 40+ participating university teams.",
+      "Reached the finals in our first-ever Capture The Flag (CTF) competition as part of Team CyberPirates, securing 6th place nationally. Tackled cloud security challenges through collaborative problem-solving, ethical hacking, and hands-on cybersecurity exploration.",
   },
-  {
-    id: "deans-list",
-    index: "02",
-    title: "Dean's List Recognition",
-    issuer: "University of Moratuwa · Faculty of Engineering",
-    period: "2024 – 2025",
-    summary:
-      "Recognized for maintaining top academic standing across consecutive semesters while actively contributing to open-source and campus tech initiatives.",
-  },
-  {
-    id: "innovation-finalist",
-    index: "03",
-    title: "Finalist — Innovation & Engineering Challenge",
-    issuer: "Institute / Sponsor Name",
-    period: "2024",
-    summary:
-      "Selected as a top-10 finalist for building an accessible software solution focused on real-time analytics and community impact.",
-  },
+  
 ];

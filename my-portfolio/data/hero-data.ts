@@ -8,8 +8,6 @@ export type HeroAction = {
 export type HeroData = {
   /** Use \n for a deliberate line break in the headline. */
   headline: string;
-  /** Text inside the headline to set in the italic display face. */
-  headlineAccent: string;
   /** Use \n for a deliberate line break between phrases. */
   description: string;
   primaryCta: HeroAction;
@@ -21,12 +19,11 @@ export type HeroData = {
 };
 
 export const heroData: HeroData = {
-  headline: "Hi, I'm Shavinda",
-  headlineAccent: "Shavinda",
+  headline: "Hi, I'm Anuchana",
   description:
-    "Computer Science and Engineering undergraduate at the University\nof Moratuwa. I build accessible, thoughtful web experiences.",
+    "A curious mind with a passion for technology, exploring computer engineering, system architecture, cybersecurity, and computational technologies while always seeking to learn and build something meaningful.",
   primaryCta: { label: "View my work", href: "/#projects" },
-  backdropText: "",
+  backdropText: "Anuchana",
   imageAlt: "Abstract sculpture of interwoven metallic filaments and particles",
   imageBackground: "#EAE9E7",
 };

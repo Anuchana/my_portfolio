@@ -16,7 +16,8 @@ export const navigation: Navigation = {
     { label: "Projects", href: "/#projects" },
     { label: "Experience", href: "/#experience" },
     { label: "Education", href: "/#education" },
+    { label: "Gallery", href: "/#gallery" },
     { label: "Contact", href: "/#contact" },
   ],
-  resume: { label: "Resume", href: "/resume.pdf" },
+  resume: { label: "Download CV", href: "/resume.pdf" },
 };

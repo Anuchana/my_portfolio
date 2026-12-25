@@ -1,25 +1,33 @@
+import Container from "@/components/ui/container";
 import { myStack } from "@/data/mystack";
 
 export default function MyStack() {
   return (
-    <section id="stack" className="stack-section">
-      <div className="stack-wrap">
-        <header className="stack-header">
-          <h2 className="stack-title">
+    <section id="stack" className="section section--alt">
+      <Container>
+        <header className="section-head section-head--start">
+          <h2 className="section-title">
             Packed for <em>the journey</em>
           </h2>
-          <p className="stack-subtitle">The tools I work with.</p>
+          <p className="section-subtitle">The tools I work with.</p>
         </header>
 
-        <dl className="stack-list">
+        <dl className="section-list">
           {myStack.map((row) => (
-            <div key={row.category} className="stack-row">
+            <div key={row.category} className="row row--stack">
               <dt className="stack-category">{row.category}</dt>
-              <dd className="stack-items">{row.items.join(", ")}</dd>
+              <dd className="stack-items">
+                {row.items.map((item, i) => (
+                  <span key={item}>
+                    {i > 0 && <span className="opacity-30"> | </span>}
+                    {item}
+                  </span>
+                ))}
+              </dd>
             </div>
           ))}
         </dl>
-      </div>
+      </Container>
     </section>
   );
 }

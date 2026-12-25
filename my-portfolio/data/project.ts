@@ -15,6 +15,10 @@ export interface Project {
   title: string;
   description: string;
   image: string; // Cover image in /public/projects/<slug>/
+  /** Italic serif wordmark shown on the project card cover panel. */
+  wordmark?: string;
+  /** Short subtitle shown under the wordmark on the project card. */
+  subtitle?: string;
   screenshots?: ProjectShot[];
   year?: number | string;
   tags: string[];
@@ -36,6 +40,8 @@ export const projects: Project[] = [
     description:
       "A healthcare management platform designed to streamline clinic operations, patient management, consultations, treatments, and billing.",
     image: "/projects/medsync/cover.webp",
+    wordmark: "MedSync",
+    subtitle: "Clinic Operations & Patient Management",
     year: 2026,
     tags: ["React", "FastAPI", "PostgreSQL", "Docker", "Azure"],
     role: "Backend Developer",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 import { projects } from "@/data/project";
+import { siteName } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -15,15 +16,38 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((item) => item.slug === slug);
-  return project
-    ? { title: project.title, description: project.description }
-    : {};
+  if (!project) return {};
+
+  const path = `/projects/${project.slug}`;
+  const image = {
+    url: project.image,
+    alt: `Screenshot of ${project.title}`,
+  };
+
+  return {
+    title: project.title,
+    description: project.description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "article",
+      siteName,
+      title: project.title,
+      description: project.description,
+      url: path,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: project.title,
+      description: project.description,
+      images: [project.image],
+    },
+  };
 }
 
 export default function ProjectPage({ params }: Props) {
   return (
     <main id="main-content" className="cs">
-      <style>{css}</style>
       <div className="cs-wrap">
         <Link className="cs-back" href="/#projects">
           ← Back to projects
@@ -203,55 +227,3 @@ async function ProjectDetails({ params }: Props) {
     </div>
   );
 }
-
-const css = `
-.cs{min-height:100vh;background:var(--bg,#EAE9E5);color:var(--text,#161614);padding:128px 24px 96px;
-  font-family:var(--font-body,'Geist',Arial,sans-serif)}
-.cs *{box-sizing:border-box}
-.cs h1,.cs h2,.cs h3,.cs p,.cs dl,.cs dd,.cs ol,.cs figure{margin:0;padding:0}
-.cs a{color:var(--text,#161614)}
-.cs-wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
-.cs-body{display:flex;flex-direction:column;gap:80px}
-.cs header{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
-.cs-back{align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:500;color:var(--text-muted,#55554F)}
-.cs-back:hover{color:var(--text,#161614)}
-.cs h1{font-size:clamp(44px,8vw,80px);font-weight:500;letter-spacing:-.04em;line-height:1.02}
-.cs p{font-size:18px;line-height:1.7;color:var(--text-muted,#55554F)}
-.cs-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px;font-weight:500}
-.cs-gh{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;font-weight:500;text-decoration:none}
-.cs-gh:hover{text-decoration:underline;text-underline-offset:4px}
-.cs-shot{width:100%;height:auto;border-radius:32px;display:block;background:var(--surface-muted,#DDD8CF)}
-.cs-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.cs-shot-card img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:20px;display:block;background:var(--surface-muted,#DDD8CF)}
-.cs-shot-card figcaption{margin-top:8px;font-size:14px;color:var(--text-muted,#55554F)}
-.cs-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;padding:28px 32px;border-radius:24px;background:var(--surface,#F4F4EF);border:1px solid var(--border,#DBD9D2)}
-.cs dt{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe-dark,#6B5B47);margin-bottom:6px}
-.cs dd{font-weight:500;color:var(--text,#161614)}
-.cs h2{font-family:var(--font-serif,'Instrument Serif',serif);font-style:italic;font-weight:400;font-size:clamp(32px,4vw,38px);line-height:1.1;text-align:center;margin-bottom:24px}
-.cs h3{font-size:18px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
-.cs-text{width:100%;max-width:700px;margin:0 auto}
-.cs-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
-.cs-features img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:24px;margin-bottom:12px;background:var(--surface-muted,#DDD8CF)}
-.cs-flow{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px}
-.cs-flow li{display:flex;align-items:center;gap:16px;padding:24px 32px;border-radius:20px;background:var(--surface,#F4F4EF);border:1px solid var(--border,#DBD9D2);font-weight:500}
-.cs-next{display:flex;justify-content:space-between;gap:16px;min-height:44px;padding:32px 0;border-top:2px dashed var(--taupe-light,#C4B7A4);font-size:24px;font-weight:500;text-decoration:none;transition:color .2s}
-.cs-next:hover{color:var(--taupe-dark,#6B5B47)}
-.cs a:focus-visible,.cs button:focus-visible{outline:2px solid var(--text,#161614);outline-offset:4px}
-.cs-skel{display:block;border-radius:999px;background:var(--surface-muted,#DDD8CF);animation:cs-pulse 1.4s ease-in-out infinite}
-.cs-skel-header{display:flex;flex-direction:column;align-items:center;gap:18px}
-.cs-skel-title{width:min(80%,560px);height:clamp(44px,8vw,80px);border-radius:24px}
-.cs-skel-line{width:min(90%,620px);height:18px}
-.cs-skel-short{width:min(65%,430px)}
-.cs-skel-cover{width:100%;aspect-ratio:538/302;border-radius:32px}
-@keyframes cs-pulse{50%{opacity:.55}}
-@media (max-width:700px){
-  .cs{padding:112px 20px 72px}
-  .cs-body{gap:56px}
-  .cs-shots{grid-template-columns:1fr}
-  .cs-next{font-size:20px}
-}
-@media (prefers-reduced-motion:reduce){
-  .cs-next{transition:none}
-  .cs-skel{animation:none}
-}
-`;

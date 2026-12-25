@@ -1,93 +1,62 @@
-"use client";
-
-import * as React from "react";
-import {
-  academicEntries,
-  certifications,
-} from "@/data/academic";
-
-function AcademicLogo({
-  logo,
-  alt,
-  placeholder,
-}: {
-  logo?: string;
-  alt: string;
-  placeholder: string;
-}) {
-  const [failed, setFailed] = React.useState(false);
-
-  return (
-    <div className="acad-media" aria-hidden={!logo || failed}>
-      {logo && !failed ? (
-        <img
-          src={logo}
-          alt={alt}
-          loading="lazy"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <span className="acad-placeholder">{placeholder}</span>
-      )}
-    </div>
-  );
-}
+import Container from "@/components/ui/container";
+import RowMedia from "@/components/ui/row-media";
+import { academicEntries, certifications } from "@/data/academic";
 
 export default function Education() {
   return (
-    <section id="education" className="acad-section">
-      <div className="acad-wrap">
-        <header className="acad-header">
-          <h2 className="acad-title">
+    <section id="education" className="section section--alt">
+      <Container>
+        <header className="section-head">
+          <h2 className="section-title">
             Education &amp; <em>Certifications</em>
           </h2>
-          <p className="acad-subtitle">
+          <p className="section-subtitle">
             Academic foundations and credentials that shaped my engineering path.
           </p>
         </header>
 
-        <ul className="acad-list">
+        <ul className="section-list">
           {academicEntries.map((item) => (
-            <li key={item.id} className="acad-row">
-              <AcademicLogo
-                logo={item.logo}
+            <li key={item.id} className="row">
+              <RowMedia
+                src={item.logo}
                 alt={item.title}
                 placeholder={item.placeholderLabel}
               />
               <div>
-                <h3 className="acad-role">{item.title}</h3>
-                <p className="acad-institution">{item.institution}</p>
-                <p className="acad-summary">{item.summary}</p>
-                {item.badge && <span className="acad-badge">{item.badge}</span>}
+                <h3 className="row-title">{item.title}</h3>
+                <p className="row-sub">{item.institution}</p>
+                <p className="row-summary">{item.summary}</p>
+                {item.badge && <span className="row-chip">{item.badge}</span>}
               </div>
-              <span className="acad-period">{item.period}</span>
+              <span className="row-period">{item.period}</span>
             </li>
           ))}
         </ul>
 
         {certifications.length > 0 && (
           <>
-            <h3 className="acad-subheading">Selected Certifications</h3>
-            <ul className="acad-list">
+            <h3 className="section-subheading">Selected Certifications</h3>
+            <ul className="section-list">
               {certifications.map((cert) => (
-                <li key={cert.id} className="acad-row">
-                  <AcademicLogo
-                    logo={cert.logo}
+                <li key={cert.id} className="row">
+                  <RowMedia
+                    src={cert.logo}
                     alt={cert.title}
                     placeholder={cert.placeholderLabel}
                   />
                   <div>
-                    <h4 className="acad-role">{cert.title}</h4>
-                    <p className="acad-institution">{cert.issuer}</p>
+                    <h4 className="row-title">{cert.title}</h4>
+                    <p className="row-sub">{cert.issuer}</p>
                     {(cert.credentialId || cert.credentialUrl) && (
-                      <div className="acad-meta">
+                      <div className="cert-meta">
                         {cert.credentialId && <code>ID: {cert.credentialId}</code>}
                         {cert.credentialUrl && (
                           <a
                             href={cert.credentialUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="acad-link"
+                            className="cert-link"
                           >
                             View credential ↗
                           </a>
@@ -95,13 +64,13 @@ export default function Education() {
                       </div>
                     )}
                   </div>
-                  <span className="acad-period">{cert.year}</span>
+                  <span className="row-period">{cert.year}</span>
                 </li>
               ))}
             </ul>
           </>
         )}
-      </div>
+      </Container>
     </section>
   );
 }

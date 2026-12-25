@@ -18,10 +18,10 @@ export type AboutMe = {
 export const aboutMe: AboutMe = {
   label: "Seat 1A · About me",
   headingPrefix: "Next stop: ",
-  headingEmphasis: "full-stack engineer",
+  headingEmphasis: "Flight log",
   paragraphs: [
-    "I'm Shavinda, a Computer Science and Engineering undergraduate at the University of Moratuwa. I started with Django and Python, and I'm now building my way across the stack with React and Spring Boot.",
-  ],
+    "I'm Shyavinda Anuchana, a Computer Science and Engineering undergraduate at the University of Moratuwa. My interests span software engineering, system architecture, cybersecurity, and aerospace computing, driven by curiosity and a passion for exploring how technology works."
+   ],
   photo: {
     src: "/images/bio/Profile.webp",
     alt: "Portrait of Shavinda",

@@ -1,6 +1,17 @@
 import Container from "@/components/ui/container";
-import RowMedia from "@/components/ui/row-media";
+import AchievementCard from "@/components/sections/AchievementCard";
+import CertificationCard from "@/components/sections/CertificationCard";
 import { academicEntries, certifications } from "@/data/academic";
+import { honors } from "@/data/honors";
+
+function splitBadge(badge: string) {
+  const index = badge.indexOf(":");
+  if (index === -1) return { value: badge.trim(), label: "" };
+  return {
+    value: badge.slice(index + 1).trim(),
+    label: badge.slice(0, index).trim(),
+  };
+}
 
 export default function Education() {
   return (
@@ -8,67 +19,73 @@ export default function Education() {
       <Container>
         <header className="section-head">
           <h2 className="section-title">
-            Education &amp; <em>Certifications</em>
+            Education &amp; <em>Achievements</em>
           </h2>
           <p className="section-subtitle">
-            Academic foundations and credentials that shaped my engineering path.
+            Academic foundations, certifications, and achievements that shaped my
+            engineering path.
           </p>
         </header>
 
-        <ul className="section-list">
-          {academicEntries.map((item) => (
-            <li key={item.id} className="row">
-              <RowMedia
-                src={item.logo}
-                alt={item.title}
-                placeholder={item.placeholderLabel}
-              />
-              <div>
-                <h3 className="row-title">{item.title}</h3>
-                <p className="row-sub">{item.institution}</p>
-                <p className="row-summary">{item.summary}</p>
-                {item.badge && <span className="row-chip">{item.badge}</span>}
-              </div>
-              <span className="row-period">{item.period}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-wrap gap-6">
+          {academicEntries.map((item) => {
+            const badge = item.badge ? splitBadge(item.badge) : null;
 
-        {certifications.length > 0 && (
-          <>
-            <h3 className="section-subheading">Selected Certifications</h3>
-            <ul className="section-list">
-              {certifications.map((cert) => (
-                <li key={cert.id} className="row">
-                  <RowMedia
-                    src={cert.logo}
-                    alt={cert.title}
-                    placeholder={cert.placeholderLabel}
-                  />
-                  <div>
-                    <h4 className="row-title">{cert.title}</h4>
-                    <p className="row-sub">{cert.issuer}</p>
-                    {(cert.credentialId || cert.credentialUrl) && (
-                      <div className="cert-meta">
-                        {cert.credentialId && <code>ID: {cert.credentialId}</code>}
-                        {cert.credentialUrl && (
-                          <a
-                            href={cert.credentialUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="cert-link"
-                          >
-                            View credential ↗
-                          </a>
-                        )}
-                      </div>
+            return (
+              <article
+                key={item.id}
+                className="flex flex-1 basis-[440px] flex-col gap-4 rounded-3xl border border-[#cfc6b8] bg-[#fcfbf8] p-8"
+              >
+                <h3 className="text-[22px] font-semibold leading-[1.35] text-[#161614]">
+                  {item.title}
+                </h3>
+                <p className="text-sm font-medium text-[#2b221d]">
+                  {item.institution} · {item.period}
+                </p>
+                <p className="flex-1 text-[15px] leading-[1.7] text-[#5f5249]">
+                  {item.summary}
+                </p>
+                {badge && (
+                  <div className="flex items-baseline gap-3 border-t border-[#ded7cb] pt-4">
+                    <span className="text-[40px] font-semibold leading-none tracking-[-0.02em] text-[#161614]">
+                      {badge.value}
+                    </span>
+                    {badge.label && (
+                      <span className="text-sm text-[#5f5249]">
+                        {badge.label}
+                      </span>
                     )}
                   </div>
-                  <span className="row-period">{cert.year}</span>
-                </li>
+                )}
+              </article>
+            );
+          })}
+        </div>
+
+        {honors.length > 0 && (
+          <div className="mt-16 flex flex-col gap-6">
+            <h3 className="text-center text-sm font-semibold uppercase tracking-[0.14em] text-[#5f5249]">
+              Achievements
+            </h3>
+            <div className="flex flex-col gap-5">
+              {honors.map((item) => (
+                <AchievementCard key={item.id} item={item} />
               ))}
-            </ul>
-          </>
+            </div>
+          </div>
+        )}
+
+        {certifications.length > 0 && (
+          <div className="mt-16 flex flex-col gap-6">
+            <h3 className="text-center text-sm font-semibold uppercase tracking-[0.14em] text-[#5f5249]">
+              Selected Certifications
+            </h3>
+            <div className="flex flex-wrap gap-6">
+              {certifications.map((cert) => (
+                <CertificationCard key={cert.id} cert={cert} />
+              ))}
+            </div>
+          </div>
         )}
       </Container>
     </section>

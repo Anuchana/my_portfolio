@@ -1,4 +1,3 @@
-
 export interface StackCategory {
   category: string;
   items: string[];
@@ -14,41 +13,47 @@ export const myStack: StackCategory[] = [
     items: ["React", "Next.js", "Django", "FastAPI", "Spring Boot"],
   },
   {
-    category: "Development tools",
-    items: ["Git", "Docker", "VS Code", "IntelliJ IDEA", "Vivado"],
-  },
-  {
-    category: "Databases",
-    items: ["PostgreSQL", "MySQL", "MariaDB", "SQLite"],
-  },
-  {
-    category: "Cloud & deployment",
-    items: ["Microsoft Azure", "Google Cloud", "Vercel"],
-  },
-  {
-    category: "Engineering concepts",
+    category: "Development tools & infrastructure",
     items: [
-      "Data Structures & Algorithms",
-      "Object-Oriented Programming",
-      "Database Design",
-      "System Architecture",
-      "Operating Systems",
-      "Computer Networks",
-      "REST API Design",
-      "CI/CD",
-      "Containerization",
+      "Git",
+      "Docker",
+      "VS Code",
+      "IntelliJ IDEA",
+      "Vivado",
+      "Microsoft Azure",
+      "Google Cloud",
+      "Vercel",
+      "PostgreSQL",
+      "MySQL",
+      "MariaDB",
+      "SQLite",
     ],
   },
   {
-    category: "Areas of exploration",
+    category: "Engineering knowledge & areas of exploration",
     items: [
-      "Cybersecurity",
+      "System Architecture",
+      "Operating Systems",
+      "Computer Networks",
+      "Containerization",
       "DevOps",
-      "Cloud Infrastructure",
+      "Cybersecurity",
       "Aerospace Computing",
       "Orbital Mechanics",
       "Satellite Data",
       "Machine Learning",
+    ],
+  },
+  {
+    category: "Professional skills",
+    items: [
+      "Communication",
+      "Teamwork",
+      "Collaboration",
+      "Problem-Solving",
+      "Adaptability",
+      "Leadership",
+      "Time Management",
     ],
   },
 ];

@@ -1,57 +1,128 @@
-import Link from "next/link";
+"use client";
 
-export type ProjectCardProps = {
+import { useState } from "react";
+import Image from "next/image";
+import { FlowButton } from "@/components/ui/flow-button";
+
+type ProjectCardProps = {
   title: string;
   description: string;
-  /** Italic serif wordmark inside the bottom-left of the cover panel. */
+  image?: string;
+  /** Shown on the cover when there is no image. */
   wordmark?: string;
-  /** Small subtitle directly below the wordmark. */
-  subtitle?: string;
   tags?: string[];
-  href?: string;
+  /** Live demo or GitHub URL opened by the Visit button. */
+  link?: string;
+  /** Label for the primary link button. */
+  linkLabel?: string;
+  onOpen: () => void;
 };
 
-/**
- * ProjectCard — warm paper card with a typographic cover panel, matching the
- * portfolio's cream/taupe palette.
- */
+const MAX_TAGS = 6;
+
 export default function ProjectCard({
   title,
   description,
+  image,
   wordmark,
-  subtitle,
   tags = [],
-  href,
+  link,
+  linkLabel = "Visit",
+  onOpen,
 }: ProjectCardProps) {
-  const card = (
-    <article className="mc">
-      <div className="mc-cover">
-        {wordmark && <div className="mc-wordmark">{wordmark}</div>}
-        {subtitle && <div className="mc-subtitle">{subtitle}</div>}
+  const [failed, setFailed] = useState(false);
+  const showImage = Boolean(image) && !failed;
+  const extra = tags.length - MAX_TAGS;
+
+  return (
+    <article
+      onClick={onOpen}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
+      className="group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-[#B8AEA3] bg-[#FDFBF7] shadow-sm transition-[color,box-shadow] hover:border-[#4A3B32] hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#161614] sm:flex-row"
+    >
+      {/* Left screenshot panel with inset rounded frame */}
+      <div className="shrink-0 bg-[#E7E0D6] p-4 sm:w-[52%] sm:p-4">
+        <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[#DED6CA]">
+          {showImage ? (
+            <Image
+              src={image!}
+              alt={title}
+              fill
+              sizes="(max-width: 640px) 100vw, 520px"
+              className="object-cover object-center transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none"
+              onError={() => setFailed(true)}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center p-6 text-center">
+              <p className="font-[var(--font-serif)] text-2xl italic text-[#4A3B32]">
+                {wordmark ?? title}
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="mc-body">
-        <h3 className="mc-title">{title}</h3>
-        <p className="mc-desc">{description}</p>
+      {/* Right content panel */}
+      <div className="flex w-full flex-col justify-between bg-[#FDFBF7] p-5 sm:w-[48%] sm:px-7 sm:py-5">
+        <div>
+          <h3 className="text-xl font-bold leading-[1.2] tracking-tight text-[#2C211B]">
+            {title}
+          </h3>
 
-        {tags.length > 0 && (
-          <ul className="mc-tags" aria-label="Stack">
-            {tags.map((tag) => (
-              <li key={tag}>{tag}</li>
-            ))}
-          </ul>
-        )}
+          <p className="mt-2 text-[13.5px] leading-relaxed text-[#6B5A4E] sm:text-sm">
+            {description}
+          </p>
+
+          {tags.length > 0 && (
+            <ul aria-label="Stack" className="mt-3 flex flex-wrap gap-2">
+              {tags.slice(0, MAX_TAGS).map((tag) => (
+                <li
+                  key={tag}
+                  className="rounded-full border border-[#D6CCC2] bg-[#F5EFE6] px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-[#4A3B32]"
+                >
+                  {tag}
+                </li>
+              ))}
+              {extra > 0 && (
+                <li className="rounded-full border border-[#C4B7A4] px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-[#6B5B47]">
+                  +{extra} more
+                </li>
+              )}
+            </ul>
+          )}
+        </div>
+
+        {/* Actions */}
+        <div className="mt-4">
+          {link ? (
+            <FlowButton
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              text={linkLabel}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full justify-center border-transparent bg-[#2C211B] py-2 text-[#FAF7F2]"
+            />
+          ) : (
+            <FlowButton
+              text="Visit"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpen();
+              }}
+              className="w-full justify-center border-transparent bg-[#2C211B] py-2 text-[#FAF7F2]"
+            />
+          )}
+        </div>
       </div>
     </article>
   );
-
-  if (href) {
-    return (
-      <Link href={href} className="mc-link" aria-label={`Open ${title}`}>
-        {card}
-      </Link>
-    );
-  }
-
-  return card;
 }

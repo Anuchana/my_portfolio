@@ -5,7 +5,6 @@ import Projects from "@/components/sections/Projects";
 import MyStack from "@/components/sections/Mystack";
 import Experience from "@/components/sections/Experiences";
 import Education from "@/components/sections/Education";
-import Honors from "@/components/sections/Honors";
 import Contact from "@/components/sections/Contact";
 import GallerySection from "@/components/sections/GallerySection";
 import { siteDescription, siteName, siteUrl, siteTitle } from "@/lib/site";
@@ -69,7 +68,6 @@ export default function Home() {
         <MyStack />
         <Experience />
         <Education />
-        <Honors />
         <GallerySection />
         <Contact />
       </main>

@@ -10,7 +10,7 @@ export type Navigation = {
 };
 
 export const navigation: Navigation = {
-  name: "Shavinda",
+  name: "Anuchana",
   links: [
     { label: "About", href: "/#about" },
     { label: "Projects", href: "/#projects" },

@@ -27,7 +27,7 @@ export const experiences: ExperienceItem[] = [
     period: "November 2026",
     summary:
       "Worked as part of the organizing team, coordinating with 99x representatives, facilitating communication, and supporting collaboration between the company and the event team.",
-    logo: "/images/experience/intern.png",
+    logo: "/images/experiences/htg99x.webp",
     placeholderLabel: "Logo",
   },
   {
@@ -57,7 +57,7 @@ export const experiences: ExperienceItem[] = [
     period: "September 2025",
     summary:
       "Coordinated district-level activities for an educational outreach initiative organized by the Faculty of Engineering, supporting primary school students in developing their mathematical skills through teaching and learning activities.",
-    logo: "/images/experience/oss.png",
+    logo: "/images/experiences/oss.png",
     placeholderLabel: "Logo",
   },
   {

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/social-icons";
 import { contact } from "@/data/contact";
 
-export type Message = {
+type Message = {
   name: string;
   email: string;
   subject: string;

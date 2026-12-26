@@ -86,8 +86,6 @@ async function ProjectDetails({ params }: Props) {
     [
       ["My role", project.role],
       ["Stack", project.tags.join(", ")],
-      ["Team", project.team],
-      ["Year", project.year],
     ] as const
   ).flatMap(([label, value]) => (value ? [[label, value] as const] : []));
 
@@ -163,58 +161,43 @@ async function ProjectDetails({ params }: Props) {
         </dl>
       )}
 
-      {project.problem && (
+      {project.fullDescription && (
         <section className="cs-text">
-          <h2>The problem</h2>
-          <p>{project.problem}</p>
+          <h2>Overview</h2>
+          <p>{project.fullDescription}</p>
         </section>
       )}
 
-      {project.features && project.features.length > 0 && (
+      {project.keyFeatures.length > 0 && (
         <section className="cs-text">
-          <h2>What I built</h2>
-          <div className="cs-features">
-            {project.features.map((feature) => (
-              <div key={feature.title}>
-                {feature.image && (
-                  <Image
-                    src={feature.image}
-                    alt=""
-                    width={800}
-                    height={600}
-                    sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 1088px) calc(50vw - 40px), 320px"
-                  />
-                )}
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
-              </div>
+          <h2>Key features</h2>
+          <ul className="cs-list">
+            {project.keyFeatures.map((feature) => (
+              <li key={feature}>{feature}</li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
 
-      {project.architecture && project.architecture.length > 0 && (
-        <section>
-          <h2>How it works</h2>
-          <ol className="cs-flow">
-            {project.architecture.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      {project.challenge && (
+      {project.challenges.length > 0 && (
         <section className="cs-text">
-          <h2>A challenge I solved</h2>
-          <p>{project.challenge}</p>
+          <h2>Challenges</h2>
+          <ul className="cs-list">
+            {project.challenges.map((challenge) => (
+              <li key={challenge}>{challenge}</li>
+            ))}
+          </ul>
         </section>
       )}
 
-      {project.learned && (
+      {project.whatILearned.length > 0 && (
         <section className="cs-text">
           <h2>What I learned</h2>
-          <p>{project.learned}</p>
+          <ul className="cs-list">
+            {project.whatILearned.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
         </section>
       )}
 

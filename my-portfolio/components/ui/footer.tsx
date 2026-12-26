@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Send } from "lucide-react";
-import { BrandLogo } from "@/components/ui/brand-logo";
 import Container from "@/components/ui/container";
 import {
   GitHubIcon,
@@ -13,7 +12,6 @@ import {
 } from "@/components/ui/social-icons";
 import { navigation } from "@/content/navigation";
 import { contact } from "@/data/contact";
-import { siteName } from "@/lib/site";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-taupe-dark focus-visible:ring-offset-2 focus-visible:ring-offset-bg-footer";
@@ -191,16 +189,13 @@ export default function Footer({ year }: { year: number }) {
                 </a>
               ))}
             </div>
-            <BrandLogo className="mt-8 h-10 w-auto text-text" />
           </div>
         </div>
       </Container>
 
       <div className="border-t border-border bg-bg-footer-deep">
         <Container className="flex flex-col gap-2 py-5 text-[13px] text-text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {year} {siteName}. All rights reserved.
-          </p>
+          <p>© {year}. All rights reserved.</p>
           <a
             href={`mailto:${contact.email}`}
             className="transition-colors hover:text-taupe-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-taupe-dark focus-visible:ring-offset-4 focus-visible:ring-offset-bg-footer-deep"

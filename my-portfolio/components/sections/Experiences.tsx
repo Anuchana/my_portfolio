@@ -1,5 +1,5 @@
 import Container from "@/components/ui/container";
-import RowMedia from "@/components/ui/row-media";
+import ExperienceCard from "@/components/sections/ExperienceCard";
 import { experiences } from "@/data/experiences";
 
 export default function Experience() {
@@ -15,22 +15,9 @@ export default function Experience() {
           </p>
         </header>
 
-        <ul className="section-list">
+        <ul className="grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:gap-8">
           {experiences.map((item) => (
-            <li key={item.id} className="row row--wide">
-              <RowMedia
-                src={item.logo}
-                alt={item.role}
-                placeholder={item.placeholderLabel ?? "Logo"}
-                wide
-              />
-              <div>
-                <h3 className="row-title">{item.role}</h3>
-                <p className="row-sub">{item.organization}</p>
-                <p className="row-summary">{item.summary}</p>
-              </div>
-              <span className="row-period">{item.period}</span>
-            </li>
+            <ExperienceCard key={item.id} item={item} />
           ))}
         </ul>
       </Container>

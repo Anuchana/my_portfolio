@@ -1,24 +1,27 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import Container from "@/components/ui/container";
 
-export interface GalleryPhoto {
+interface GalleryPhoto {
   src: string;
   alt: string;
+  width: number;
+  height: number;
 }
 
 // 1. Put your images in public/gallery/
-// 2. Add entries here — the grid automatically expands as you add more.
+// 2. Add entries here – the grid automatically expands as you add more.
 const photos: GalleryPhoto[] = [
-  { src: "/images/gallery/htg26.webp", alt: "Gallery photo 1" },
-  { src: "/images/gallery/csedrama.webp", alt: "Gallery photo 2" },
-  { src: "/images/gallery/batch.webp", alt: "Gallery photo 3" },
-  { src: "/images/gallery/dbproject.webp", alt: "Gallery photo 4" },
-  { src: "/images/gallery/cypher.webp", alt: "Gallery photo 5" },
-  { src: "/images/gallery/trip.webp", alt: "Gallery photo 6" },
-  { src: "/images/gallery/agentrix.webp", alt: "Gallery photo 7" },
-  { src: "/images/gallery/bash.webp", alt: "Gallery photo 8" },
+  { src: "/images/gallery/htg26.webp", alt: "Gallery photo 1", width: 1280, height: 720 },
+  { src: "/images/gallery/csedrama.webp", alt: "Gallery photo 2", width: 1280, height: 960 },
+  { src: "/images/gallery/batch.webp", alt: "Gallery photo 3", width: 1280, height: 720 },
+  { src: "/images/gallery/dbproject.webp", alt: "Gallery photo 4", width: 1280, height: 960 },
+  { src: "/images/gallery/cypher.webp", alt: "Gallery photo 5", width: 1040, height: 694 },
+  { src: "/images/gallery/trip.webp", alt: "Gallery photo 6", width: 1280, height: 960 },
+  { src: "/images/gallery/agentrix.webp", alt: "Gallery photo 7", width: 1280, height: 960 },
+  { src: "/images/gallery/bash.webp", alt: "Gallery photo 8", width: 1280, height: 960 },
 ];
 
 const tileClass =
@@ -53,10 +56,12 @@ function GalleryTile({
       onClick={onOpen}
       className={`${tileClass} cursor-pointer`}
     >
-      <img
+      <Image
         src={photo.src}
         alt={photo.alt}
-        loading="lazy"
+        width={photo.width}
+        height={photo.height}
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         onError={() => setFailed(true)}
         className="block h-auto w-full object-cover transition duration-300 group-hover:scale-[1.03]"
       />
@@ -75,7 +80,7 @@ export default function GallerySection() {
     >
       <Container>
         <header className="section-head">
-          <h2 className="section-title">Gallery</h2>
+          <h2 className="section-title">Life in Frames</h2>
           <p className="section-subtitle">
             Snapshots from builds, campus life, hikes, and moments away from the
             terminal.
@@ -107,10 +112,13 @@ export default function GallerySection() {
         className="m-auto max-h-[90vh] max-w-[90vw] overflow-hidden rounded-2xl border border-border bg-surface p-0 backdrop:bg-black/80"
       >
         {selected && (
-          <img
+          <Image
             src={selected.src}
             alt={selected.alt}
-            className="block max-h-[90vh] max-w-[90vw] object-contain"
+            width={selected.width}
+            height={selected.height}
+            sizes="90vw"
+            className="block h-auto max-h-[90vh] w-auto max-w-[90vw] object-contain"
           />
         )}
       </dialog>

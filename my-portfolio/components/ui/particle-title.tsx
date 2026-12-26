@@ -309,7 +309,7 @@ function usePrefersReducedMotion() {
 
 const css = (c: RGB, a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
-export interface ParticleTitleProps {
+interface ParticleTitleProps {
   /** Title text. The real <h2> stays in the DOM for screen readers. */
   text?: string;
   className?: string;
@@ -417,5 +417,3 @@ export function ParticleTitle({
     </div>
   );
 }
-
-export default ParticleTitle;

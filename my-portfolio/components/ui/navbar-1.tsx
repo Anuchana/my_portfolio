@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 
-import { BrandLogo } from "@/components/ui/brand-logo";
+import nameLogo from "@/components/ui/name.svg";
 import { navigation } from "@/content/navigation";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +38,16 @@ function BrandLink({
         className,
       )}
     >
-      <BrandLogo className="h-8 w-auto text-nav-ink transition-colors duration-200 group-hover:text-taupe-dark lg:h-9" />
+      <span className="relative block h-7 w-[114px] overflow-hidden transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 lg:h-8 lg:w-[130px]">
+        <Image
+          src={nameLogo}
+          alt=""
+          width={170}
+          height={170}
+          priority
+          className="absolute left-[-22.15px] top-[-66.16px] h-[149px] w-[149px] max-w-none lg:left-[-25.27px] lg:top-[-75.48px] lg:h-[170px] lg:w-[170px]"
+        />
+      </span>
     </Link>
   );
 }
@@ -126,9 +136,11 @@ export function Navbar1() {
     // Project detail pages have no home sections; currentSection handles them.
     if (pathname.startsWith("/projects")) return;
 
-    const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (section): section is HTMLElement => section !== null,
-    );
+    const sections = SECTION_IDS.map((id) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null)
+      .sort((a, b) =>
+        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+      );
     if (sections.length === 0) return;
 
     let frame = 0;
@@ -136,17 +148,10 @@ export function Navbar1() {
       frame = 0;
       if (scrollLockRef.current !== null) return;
       const threshold = 160;
-      const atBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 2;
       let current: HTMLElement | null = null;
 
-      if (atBottom) {
-        current = sections[sections.length - 1];
-      } else {
-        for (const section of sections) {
-          if (section.getBoundingClientRect().top <= threshold) current = section;
-        }
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= threshold) current = section;
       }
 
       setActiveSection(current ? `/#${current.id}` : null);
@@ -165,10 +170,12 @@ export function Navbar1() {
     scheduleUpdate();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("load", scheduleUpdate);
     window.addEventListener("scrollend", releaseScrollLock);
     return () => {
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("load", scheduleUpdate);
       window.removeEventListener("scrollend", releaseScrollLock);
       scheduleUpdateRef.current = () => {};
       if (frame !== 0) window.cancelAnimationFrame(frame);

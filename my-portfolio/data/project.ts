@@ -1,81 +1,169 @@
-export interface ProjectShot {
+export interface ProjectScreenshot {
   src: string;
   alt: string;
   caption?: string;
 }
 
-export interface ProjectFeature {
-  title: string;
-  text: string;
-  image?: string;
-}
-
-export interface Project {
+export interface ProjectItem {
   slug: string;
   title: string;
+  role: string;
   description: string;
-  image: string; // Cover image in /public/projects/<slug>/
-  /** Italic serif wordmark shown on the project card cover panel. */
+  fullDescription: string;
+  /** Cover image used by timeline cards & case study header */
+  image: string;
   wordmark?: string;
-  /** Short subtitle shown under the wordmark on the project card. */
-  subtitle?: string;
-  screenshots?: ProjectShot[];
-  year?: number | string;
+  /** Gallery screenshots used inside ProjectModal & /projects/[slug] */
+  screenshots: ProjectScreenshot[];
   tags: string[];
-  role?: string;
-  team?: string;
+  keyFeatures: string[];
+  challenges: string[];
+  whatILearned: string[];
   live?: string;
   github?: string;
-  problem?: string;
-  features?: ProjectFeature[];
-  architecture?: string[];
-  challenge?: string;
-  learned?: string;
 }
 
-export const projects: Project[] = [
+export const projects: ProjectItem[] = [
   {
     slug: "medsync",
     title: "MedSync – Healthcare Management System",
+    role: "Full-Stack Developer",
     description:
-      "A healthcare management platform designed to streamline clinic operations, patient management, consultations, treatments, and billing.",
+      "A healthcare management platform designed to streamline patient management, clinical workflows, and administrative operations.",
+    fullDescription:
+      "MedSync is a collaborative healthcare management platform developed to centralize clinic operations through a unified system. It supports patient registration, medical records, consultations, appointment management, billing, and role-based access control. Built with React, FastAPI, and PostgreSQL, the platform emphasizes reliable data management, secure access, and maintainable system architecture.",
     image: "/projects/medsync/cover.webp",
     wordmark: "MedSync",
-    subtitle: "Clinic Operations & Patient Management",
-    year: 2026,
-    tags: ["React", "FastAPI", "PostgreSQL", "Docker", "Azure"],
-    role: "Backend Developer",
     screenshots: [
       {
-        src: "/projects/medsync/cover.webp",
-        alt: "MedSync healthcare management dashboard",
-      },
-      {
         src: "/projects/medsync/shot-1.webp",
-        alt: "Patient management interface",
+        alt: "MedSync clinic operations overview",
+        caption: "Main operations dashboard",
       },
       {
         src: "/projects/medsync/shot-2.webp",
-        alt: "Consultation and treatment management",
+        alt: "Patient records and management interface",
+        caption: "Patient management",
       },
       {
         src: "/projects/medsync/shot-3.webp",
-        alt: "Billing and administration interface",
+        alt: "MedSync billing interface",
+        caption: "Billing and financial management",
       },
     ],
-    problem:
-      "Clinic operations involve managing interconnected workflows such as patient records, appointments, consultations, treatments, and billing. Handling these processes across disconnected systems can lead to inefficiencies and data inconsistencies.",
-    architecture: [
-      "React frontend for an interactive healthcare management interface",
-      "FastAPI backend providing RESTful APIs",
-      "PostgreSQL relational database with asyncpg and raw SQL",
-      "JWT authentication and role-based access control",
-      "Docker containerization for consistent deployment",
-      "Microsoft Azure for cloud hosting and deployment",
+    tags: ["React", "FastAPI", "PostgreSQL", "Docker", "Azure"],
+    keyFeatures: [
+      "Centralized patient records and consultation management.",
+      "Role-based access control for administrators, branch managers, doctors, receptionists, and patients.",
+      "Billing workflows with partial payments, outstanding balances, and administrative approval processes.",
+      "Containerized application architecture for consistent deployment.",
     ],
-    challenge:
-      "Designing reliable database relationships and maintaining data consistency across interconnected healthcare workflows while enforcing role-based access control.",
-    learned:
-      "Developed practical experience in full-stack application development, relational database design, API architecture, authentication, Docker containerization, cloud deployment, and collaborative software engineering.",
+    challenges: [
+      "Maintaining database consistency across interconnected healthcare workflows.",
+      "Implementing role-specific access control and resolving permission-related issues.",
+      "Coordinating frontend, backend, and database components within a multi-member development team.",
+    ],
+    whatILearned:[
+      "Contributed to database design and validation",
+      "frontend quality assurance", 
+      "Docker-based containerization",
+      "CI/CD workflows",
+      "Gained practical experience in integrating React with FastAPI, working with PostgreSQL, and developing a collaborative full-stack application.",],
+    live: "https://med-sync-beta-seven.vercel.app/",
+    github: "https://github.com/MedSync1990/MedSync",
+  },
+  {
+    slug: "travel-with-praneeth",
+    title: "Travel with Praneeth – Tourism Website",
+    role: "Frontend Development, Visual Content & SEO",
+    description:
+      "A Sri Lankan tourism website showcasing private tours, popular destinations, and travel experiences for international visitors.",
+    fullDescription:
+      "Travel with Praneeth is a tourism website developed to promote personalized travel experiences across Sri Lanka. It brings together curated tour packages, destination guides, and travel articles in a responsive platform designed to help international travellers discover Sri Lanka and make enquiries. The website focuses on intuitive navigation, engaging visuals, search visibility, and accessible travel information.",
+    image: "/images/projects/travel-praneeth-cover.png",
+    wordmark: "Travel with Praneeth",
+    screenshots: [
+      {
+        src: "/images/projects/travel-praneeth-cover.png",
+        alt: "Travel with Praneeth homepage",
+        caption: "Homepage and travel experiences",
+      },
+      {
+        src: "/images/projects/travel-praneeth-destinations.png",
+        alt: "Sri Lankan destination listings",
+        caption: "Destination discovery",
+      },
+      {
+        src: "/images/projects/travel-praneeth-tours.png",
+        alt: "Private Sri Lankan tour packages",
+        caption: "Tour packages and itineraries",
+      },
+      {
+        src: "/images/projects/travel-praneeth-blog.png",
+        alt: "Travel blog and destination articles",
+        caption: "Travel stories and guides",
+      },
+    ],
+    tags: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+    keyFeatures: [
+      "Dedicated destination and tour pages showcasing Sri Lankan travel experiences.",
+      "Responsive layouts with interactive animations and engaging visual elements.",
+      "Curated and managed website imagery to maintain visual consistency and showcase Sri Lankan destinations.",
+      "Travel blog section featuring destination guides and tourism-related content.",
+      "SEO-friendly page structure and metadata to improve organic discoverability.",
+      "Enquiry-focused navigation and contact options to connect travellers with the guide.",
+    ],
+    challenges: [
+      "Translating design concepts into a consistent, responsive interface across devices.",
+      "Selecting and managing visual content to create an appealing and consistent tourism experience.",
+      "Structuring destination and tour content for usability and search visibility.",
+      "Balancing visual animations, website performance, and an intuitive browsing experience.",
+    ],
+    whatILearned: [
+      "Building and deploying a real-world website using Next.js, React, and TypeScript.",
+      "Developing responsive interfaces and reusable components with Tailwind CSS.",
+      "Managing website imagery and visual content to maintain a consistent design.",
+      "Applying SEO principles to improve content structure and search visibility.",
+      "Balancing animations, visual presentation, and website performance.",
+      "Translating business requirements into practical website features and user journeys.",
+    ],
+    live: "YOUR_DEPLOYED_WEBSITE_URL",
+
+    },
+  {
+    slug: "cloudpulse",
+    title: "CloudPulse – DevOps Monitor",
+    role: "Systems & DevOps",
+    description:
+      "Lightweight infrastructure monitoring tool with instant webhook alerts and container log streaming.",
+    fullDescription:
+      "CloudPulse provides engineering teams with a minimal, zero-bloat observability dashboard. A Go-based collector streams container health metrics and logs over WebSockets, backed by Redis for ultra-low-latency alerting.",
+    image: "/images/projects/cloudpulse-cover.png",
+    wordmark: "CloudPulse",
+    screenshots: [
+      {
+        src: "/images/projects/cloudpulse-cover.png",
+        alt: "CloudPulse cluster health and metrics overview",
+        caption: "Cluster metrics & node status",
+      },
+      {
+        src: "/images/projects/cloudpulse-logs.png",
+        alt: "Live container log stream and alert rules",
+        caption: "Live log streaming & webhooks",
+      },
+    ],
+    tags: ["Go", "React", "Kubernetes", "Redis"],
+    keyFeatures: [
+      "Sub-second container log streaming filtered by pod and severity.",
+      "Configurable alert thresholds with Slack, Discord, and email webhooks.",
+      "Low-footprint Go collector built for small Kubernetes clusters.",
+    ],
+    challenges: [
+      "Preventing WebSocket backpressure when streaming thousands of concurrent log lines per second.",
+      "Keeping the React UI responsive under high-frequency log updates.",
+    ],
+    whatILearned:[
+      "Gained hands-on experience with Go concurrency patterns, Redis pub/sub streams, and virtualized log rendering in the browser for smooth performance."],
+    github: "https://github.com/example/cloudpulse",
   },
 ];

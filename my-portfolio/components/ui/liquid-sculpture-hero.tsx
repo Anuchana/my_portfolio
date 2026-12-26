@@ -435,7 +435,6 @@ class LiquidEngine {
   private presence = 0
   private presenceTarget = 0
   private burst = 0
-  private lastInput = -1e9
   private settle = 1e9
   private touchRelease = 0
 
@@ -752,7 +751,6 @@ class LiquidEngine {
     this.target.x = x
     this.target.y = y
     this.presenceTarget = 1
-    this.lastInput = now
     this.settle = 0
     if (type === "down") {
       this.burst = 1
@@ -1021,14 +1019,14 @@ class LiquidEngine {
    Public API
    ──────────────────────────────────────────────────────────────────── */
 
-export interface SculptureHeroLink {
+interface SculptureHeroLink {
   label: string
   href: string
   /** Open in a new tab (PDFs and external sites). */
   external?: boolean
 }
 
-export interface SculptureHeroProps {
+interface SculptureHeroProps {
   /** Sculpture image. Must be CORS-enabled when hosted on another domain. */
   src?: string
   /** Optional image for phones (portrait layouts). */
@@ -1165,7 +1163,8 @@ const CSS = `
 .sh-root *,.sh-root *::before,.sh-root *::after{box-sizing:border-box}
 .sh-stage{position:absolute;inset:0;z-index:0;pointer-events:none}
 .sh-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s ease}
-.sh-fallback{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none;transition:opacity .5s ease}
+.sh-fallback{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .5s ease}
+.sh-root[data-ready="1"] .sh-fallback{opacity:1}
 .sh-root[data-gl="on"] .sh-canvas{opacity:1}
 .sh-root[data-gl="on"] .sh-fallback{opacity:0}
 .sh-root[data-swap="1"] .sh-canvas{opacity:0;transition-duration:.25s}
@@ -1414,11 +1413,15 @@ export default function SculptureHero(props: SculptureHeroProps) {
     ro.observe(root)
     // the band moves when fonts load or the copy reflows
     if (contentRef.current) ro.observe(contentRef.current)
+    let inView = true
+    const syncVisibility = () => engine?.setVisible(inView && !document.hidden)
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) engine?.setVisible(e.isIntersecting && !document.hidden)
+      const entry = entries[entries.length - 1]
+      if (entry) inView = entry.isIntersecting
+      syncVisibility()
     })
     io.observe(root)
-    const onVis = () => engine?.setVisible(!document.hidden)
+    const onVis = () => syncVisibility()
     document.addEventListener("visibilitychange", onVis)
     const onMq = () => engine?.setOptions({ reducedMotion: mq.matches })
     mq.addEventListener("change", onMq)
@@ -1465,6 +1468,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
       engineRef.current = null
       canvas.remove()
       delete root.dataset.gl
+      delete root.dataset.ready
     }
   }, [relayout])
 
@@ -1484,6 +1488,9 @@ export default function SculptureHero(props: SculptureHeroProps) {
       if (cancelled) return
       aspectRef.current = image.naturalWidth / image.naturalHeight || aspectRef.current
       relayout()
+      // Only reveal the static fallback once it has been sized for this
+      // viewport; before that it would paint at its natural size for a frame.
+      root.dataset.ready = "1"
       if (engine && root.dataset.gl !== "off") {
         try {
           engine.onFirstFrame = () => {

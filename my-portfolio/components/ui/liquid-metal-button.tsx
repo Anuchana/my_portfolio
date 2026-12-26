@@ -51,9 +51,9 @@ const SPEED_HOVER = 1;
 const SPEED_CLICK = 2.4;
 const RIPPLE_DURATION = 600;
 
-export type LiquidMetalButtonSize = "md" | "lg";
+type LiquidMetalButtonSize = "md" | "lg";
 
-export type LiquidMetalButtonProps = {
+type LiquidMetalButtonProps = {
   /** Button text. */
   label?: string;
   /** When set, renders a link instead of a button. */

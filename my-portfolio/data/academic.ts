@@ -5,9 +5,6 @@ export interface AcademicEntry {
   period: string;
   summary: string;
   badge?: string;
-  /** Stored under public/images/academic/... */
-  logo?: string;
-  placeholderLabel: string;
 }
 
 export interface CertificationEntry {
@@ -31,8 +28,6 @@ export const academicEntries: AcademicEntry[] = [
     summary:
       "Focused on systems engineering, operating systems, distributed backends, and software architecture with hands-on lab and capstone work.",
     badge: "GPA: 3.71 / 4.00",
-    logo: "/images/academic/uni.png",
-    placeholderLabel: "Uni",
   },
   {
     id: "al-physical-science",
@@ -42,8 +37,6 @@ export const academicEntries: AcademicEntry[] = [
     summary:
       "Completed core studies in Combined Mathematics, Physics, and Chemistry with a strong analytical foundation.",
     badge: "Z-Score: 2.5185",
-    logo: "/images/academic/school.png",
-    placeholderLabel: "School",
   },
 ];
 

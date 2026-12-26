@@ -38,17 +38,22 @@ export const projects: ProjectItem[] = [
       {
         src: "/projects/medsync/shot-1.webp",
         alt: "MedSync clinic operations overview",
-        caption: "Main operations dashboard",
+        caption: "Administrator operations dashboard",
       },
       {
         src: "/projects/medsync/shot-2.webp",
-        alt: "Patient records and management interface",
-        caption: "Patient management",
+        alt: "Payment Portal",
+        caption: "Payment Portal",
       },
       {
         src: "/projects/medsync/shot-3.webp",
-        alt: "MedSync billing interface",
-        caption: "Billing and financial management",
+        alt: "Weekly time slot scheduling",
+        caption: "Weekly Time Slot Scheduling",
+      },
+      {
+        src: "/projects/medsync/shot-4.webp",
+        alt: "Payment request Portal",
+        caption: "Payment Request Portal",
       },
     ],
     tags: ["React", "FastAPI", "PostgreSQL", "Docker", "Azure"],
@@ -130,40 +135,4 @@ export const projects: ProjectItem[] = [
     live: "YOUR_DEPLOYED_WEBSITE_URL",
 
     },
-  {
-    slug: "cloudpulse",
-    title: "CloudPulse – DevOps Monitor",
-    role: "Systems & DevOps",
-    description:
-      "Lightweight infrastructure monitoring tool with instant webhook alerts and container log streaming.",
-    fullDescription:
-      "CloudPulse provides engineering teams with a minimal, zero-bloat observability dashboard. A Go-based collector streams container health metrics and logs over WebSockets, backed by Redis for ultra-low-latency alerting.",
-    image: "/images/projects/cloudpulse-cover.png",
-    wordmark: "CloudPulse",
-    screenshots: [
-      {
-        src: "/images/projects/cloudpulse-cover.png",
-        alt: "CloudPulse cluster health and metrics overview",
-        caption: "Cluster metrics & node status",
-      },
-      {
-        src: "/images/projects/cloudpulse-logs.png",
-        alt: "Live container log stream and alert rules",
-        caption: "Live log streaming & webhooks",
-      },
-    ],
-    tags: ["Go", "React", "Kubernetes", "Redis"],
-    keyFeatures: [
-      "Sub-second container log streaming filtered by pod and severity.",
-      "Configurable alert thresholds with Slack, Discord, and email webhooks.",
-      "Low-footprint Go collector built for small Kubernetes clusters.",
-    ],
-    challenges: [
-      "Preventing WebSocket backpressure when streaming thousands of concurrent log lines per second.",
-      "Keeping the React UI responsive under high-frequency log updates.",
-    ],
-    whatILearned:[
-      "Gained hands-on experience with Go concurrency patterns, Redis pub/sub streams, and virtualized log rendering in the browser for smooth performance."],
-    github: "https://github.com/example/cloudpulse",
-  },
 ];

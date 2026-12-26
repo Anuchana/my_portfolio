@@ -1029,8 +1029,12 @@ interface SculptureHeroLink {
 interface SculptureHeroProps {
   /** Sculpture image. Must be CORS-enabled when hosted on another domain. */
   src?: string
+  /** Responsive candidates for the desktop sculpture image. */
+  srcSet?: string
   /** Optional image for phones (portrait layouts). */
   mobileSrc?: string
+  /** Responsive candidates for the mobile sculpture image. */
+  mobileSrcSet?: string
   imageAlt?: string
   /** Only for images without transparency: the flat background colour inside the image. */
   imageBackground?: string
@@ -1097,7 +1101,19 @@ interface SculptureHeroProps {
 
 const DEFAULTS = {
   src: "/images/hero/sculpture-light.webp",
+  srcSet: [
+    "/images/hero/sculpture-light-640.webp 640w",
+    "/images/hero/sculpture-light-960.webp 960w",
+    "/images/hero/sculpture-light-1280.webp 1280w",
+    "/images/hero/sculpture-light-1600.webp 1600w",
+    "/images/hero/sculpture-light.webp 1983w",
+  ].join(", "),
   mobileSrc: "/images/hero/sculpture-mobile-light.webp",
+  mobileSrcSet: [
+    "/images/hero/sculpture-mobile-light-512.webp 512w",
+    "/images/hero/sculpture-mobile-light-768.webp 768w",
+    "/images/hero/sculpture-mobile-light.webp 1024w",
+  ].join(", "),
   imageAlt: "Abstract sculpture of interwoven metallic filaments and particles",
   imageBackground: "#EAE9E7",
   headline: "Form that\nanswers back.",
@@ -1249,7 +1265,9 @@ function renderHeadline(text: string, accent: string) {
 export default function SculptureHero(props: SculptureHeroProps) {
   const {
     src = DEFAULTS.src,
+    srcSet = DEFAULTS.srcSet,
     mobileSrc = DEFAULTS.mobileSrc,
+    mobileSrcSet = DEFAULTS.mobileSrcSet,
     imageAlt = DEFAULTS.imageAlt,
     imageBackground = DEFAULTS.imageBackground,
     headline = DEFAULTS.headline,
@@ -1317,7 +1335,14 @@ export default function SculptureHero(props: SculptureHeroProps) {
     [imageBackground]
   )
   // pick the image for the current layout, falling back sensibly
-  const activeSrc = isMobile && mobileSrc ? mobileSrc : src
+  const useMobileImage = isMobile && Boolean(mobileSrc)
+  const activeSrc = useMobileImage ? mobileSrc! : src
+  const activeSrcSet = useMobileImage ? mobileSrcSet : srcSet
+  // Must mirror computeRect(): desktop ~66% of viewport width, tablet 88%,
+  // phone 82%. The browser multiplies these by DPR when picking a candidate.
+  const activeSizes = useMobileImage
+    ? "82vw"
+    : "(min-width: 1024px) 66vw, 88vw"
 
   const engineOpts = React.useCallback(
     (rm: boolean): EngineOptions => ({
@@ -1508,6 +1533,10 @@ export default function SculptureHero(props: SculptureHeroProps) {
     const image = new Image()
     image.crossOrigin = "anonymous"
     image.decoding = "async"
+    // Same sizes/srcset as the fallback <img>, so the browser reuses the
+    // already-selected responsive file for the WebGL texture.
+    image.sizes = activeSizes
+    image.srcset = activeSrcSet
     const swapping = root.dataset.gl === "on"
     if (swapping) root.dataset.swap = "1"
     // hide decor again while the next image's aspect ratio is measured
@@ -1545,7 +1574,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
       image.onload = null
       image.onerror = null
     }
-  }, [activeSrc, relayout])
+  }, [activeSrc, activeSrcSet, activeSizes, relayout])
 
   // live option updates without re-creating the engine
   React.useEffect(() => {
@@ -1585,11 +1614,14 @@ export default function SculptureHero(props: SculptureHeroProps) {
           ref={imgRef}
           className="sh-fallback"
           src={activeSrc}
+          srcSet={activeSrcSet}
+          sizes={activeSizes}
           alt=""
-          width={isMobile && mobileSrc ? 1024 : 1983}
-          height={isMobile && mobileSrc ? 1300 : 793}
+          width={useMobileImage ? 1024 : 1983}
+          height={useMobileImage ? 1300 : 793}
           crossOrigin="anonymous"
           decoding="async"
+          fetchPriority="high"
           draggable={false}
         />
       </div>

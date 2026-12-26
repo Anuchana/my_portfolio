@@ -17,7 +17,7 @@ export const experiences: ExperienceItem[] = [
     period: "October 2026 - Present",
     summary:
       "Contributed to web and technology initiatives, supporting digital platforms, technical activities, and technology-related operations within the organization.",
-    logo: "/images/experience/intern.png",
+    logo: "/images/experiences/webdeveloper.webp",
     placeholderLabel: "Logo",
   },
   {
@@ -37,7 +37,7 @@ export const experiences: ExperienceItem[] = [
     period: "September 2026",
     summary:
       "Led logistics coordination and planning, overseeing event arrangements, resource management, and on-ground operations to ensure smooth execution of the event",
-    logo: "/images/experience/freelance.png",
+    logo: "/images/experiences/enigma.webp",
     placeholderLabel: "Logo",
   },
   {
@@ -47,7 +47,7 @@ export const experiences: ExperienceItem[] = [
     period: "January 2026",
     summary:
       "Coordinated district-level activities for an educational outreach initiative organized by the Faculty of Engineering, supporting primary school students in developing their mathematical skills through teaching and learning activities.",
-    logo: "/images/experience/oss.png",
+    logo: "/images/experiences/soyuru.webp",
     placeholderLabel: "Logo",
   },
   {
@@ -57,7 +57,7 @@ export const experiences: ExperienceItem[] = [
     period: "September 2025",
     summary:
       "Coordinated district-level activities for an educational outreach initiative organized by the Faculty of Engineering, supporting primary school students in developing their mathematical skills through teaching and learning activities.",
-    logo: "/images/experiences/oss.png",
+    logo: "/images/experiences/gammaddata.webp",
     placeholderLabel: "Logo",
   },
   {
@@ -67,7 +67,7 @@ export const experiences: ExperienceItem[] = [
     period: "July 2025",
     summary:
       "Contributed as a volunteer to MoraForesight 3.0, supporting the IEEE Student Branch's initiatives and activities. Recognized for my contribution and commitment to the project.",
-    logo: "/images/experience/oss.png",
+    logo: "/images/experiences/foresight.webp",
     placeholderLabel: "Logo",
   }
 ];

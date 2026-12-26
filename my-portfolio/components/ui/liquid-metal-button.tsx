@@ -148,25 +148,53 @@ export function LiquidMetalButton({
   const reducedMotion = usePrefersReducedMotion();
 
   // Mount the shader on the client and dispose of its WebGL context on unmount.
+  // Buttons below the fold wait until they are near the viewport so their
+  // shaders do not compile during the initial load.
   useEffect(() => {
     const container = shaderRef.current;
     if (!container) return;
 
+    let disposed = false;
     let mount: ShaderMount | null = null;
-    try {
-      mount = new ShaderMount(
-        container,
-        liquidMetalFragmentShader,
-        SHADER_UNIFORMS,
-        undefined,
-        reducedMotion ? 0 : SPEED_IDLE,
+    let observer: IntersectionObserver | null = null;
+
+    const init = () => {
+      if (disposed || mount) return;
+      try {
+        mount = new ShaderMount(
+          container,
+          liquidMetalFragmentShader,
+          SHADER_UNIFORMS,
+          undefined,
+          reducedMotion ? 0 : SPEED_IDLE,
+        );
+        if (!reducedMotion && isHoveredRef.current) {
+          mount.setSpeed(SPEED_HOVER);
+        }
+        shaderMountRef.current = mount;
+      } catch {
+        // WebGL is unavailable: the solid dark rim behind the shader is the fallback.
+      }
+    };
+
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer?.disconnect();
+          observer = null;
+          init();
+        },
+        { rootMargin: "200px" },
       );
-      shaderMountRef.current = mount;
-    } catch {
-      // WebGL is unavailable: the solid dark rim behind the shader is the fallback.
+      observer.observe(container);
+    } else {
+      init();
     }
 
     return () => {
+      disposed = true;
+      observer?.disconnect();
       mount?.dispose();
       if (shaderMountRef.current === mount) shaderMountRef.current = null;
     };

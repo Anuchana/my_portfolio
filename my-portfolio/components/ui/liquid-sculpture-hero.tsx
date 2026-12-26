@@ -1171,6 +1171,10 @@ const CSS = `
 .sh-root[data-swap="1"] .sh-fallback{opacity:0;transition-duration:.25s}
 .sh-backdrop{position:absolute;left:50%;z-index:0;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;user-select:none;
   font-family:var(--sh-head);font-weight:600;letter-spacing:-.06em;line-height:.8;color:color-mix(in srgb,var(--sh-fg) 5%,transparent)}
+/* Keep JS-positioned decor out of layout-shift tracking until it has been
+   sized against the loaded fonts and image. */
+.sh-root:not([data-laid="1"]) .sh-backdrop,
+.sh-root:not([data-laid="1"]) .sh-fallback{visibility:hidden}
 .sh-spacer{flex:1 1 auto;min-height:0}
 .sh-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;
   padding:0 clamp(20px,4cqw,48px) clamp(32px,7.2cqh,56px)}
@@ -1290,6 +1294,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
   const contentRef = React.useRef<HTMLDivElement>(null)
   const backdropRef = React.useRef<HTMLDivElement>(null)
   const engineRef = React.useRef<LiquidEngine | null>(null)
+  const fontsReadyRef = React.useRef(false)
   const aspectRef = React.useRef(1983 / 793)
   const headingId = React.useId()
   const isMobile = useMediaQuery("(max-width: 639px)")
@@ -1385,8 +1390,17 @@ export default function SculptureHero(props: SculptureHeroProps) {
       img.style.width = rect.w + "px"
       img.style.height = rect.h + "px"
     }
+    // Only reveal the decor once fonts have settled, so a late font swap
+    // cannot move or resize already-visible elements (causes CLS).
+    if (fontsReadyRef.current) root.dataset.laid = "1"
     engineRef.current?.resize(w, h, rect)
   }, [topInset])
+
+  // Initial layout runs before the engine effect appends its canvas, so the
+  // measurement happens while layout is clean (no forced reflow).
+  React.useEffect(() => {
+    relayout()
+  }, [sculptureScale, mobileSculptureScale, sculptureX, sculptureY, relayout])
 
   // engine lifecycle (re-created only when the image changes)
   React.useEffect(() => {
@@ -1413,6 +1427,17 @@ export default function SculptureHero(props: SculptureHeroProps) {
     ro.observe(root)
     // the band moves when fonts load or the copy reflows
     if (contentRef.current) ro.observe(contentRef.current)
+    let fontsCancelled = false
+    // wait for the web fonts before exposing the JS-positioned decor
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (fontsCancelled) return
+        fontsReadyRef.current = true
+        relayout()
+      })
+    } else {
+      fontsReadyRef.current = true
+    }
     let inView = true
     const syncVisibility = () => engine?.setVisible(inView && !document.hidden)
     const io = new IntersectionObserver((entries) => {
@@ -1455,6 +1480,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
     root.addEventListener("pointerleave", onLeave, { passive: true })
 
     return () => {
+      fontsCancelled = true
       ro.disconnect()
       io.disconnect()
       document.removeEventListener("visibilitychange", onVis)
@@ -1484,6 +1510,9 @@ export default function SculptureHero(props: SculptureHeroProps) {
     image.decoding = "async"
     const swapping = root.dataset.gl === "on"
     if (swapping) root.dataset.swap = "1"
+    // hide decor again while the next image's aspect ratio is measured
+    delete root.dataset.laid
+    delete root.dataset.ready
     image.onload = () => {
       if (cancelled) return
       aspectRef.current = image.naturalWidth / image.naturalHeight || aspectRef.current
@@ -1526,10 +1555,6 @@ export default function SculptureHero(props: SculptureHeroProps) {
     e.setOptions(engineOptsRef.current(rm))
   }, [engineOpts])
 
-  React.useEffect(() => {
-    relayout()
-  }, [sculptureScale, mobileSculptureScale, sculptureX, sculptureY, relayout])
-
   const vars = {
     "--sh-bg": background,
     "--sh-fg": fg,
@@ -1556,7 +1581,17 @@ export default function SculptureHero(props: SculptureHeroProps) {
       <div ref={stageRef} className="sh-stage" aria-hidden="true">
         {/* Plain <img> is intentional: it is the fallback under the WebGL canvas and is positioned imperatively. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={imgRef} className="sh-fallback" src={activeSrc} alt="" crossOrigin="anonymous" draggable={false} />
+        <img
+          ref={imgRef}
+          className="sh-fallback"
+          src={activeSrc}
+          alt=""
+          width={isMobile && mobileSrc ? 1024 : 1983}
+          height={isMobile && mobileSrc ? 1300 : 793}
+          crossOrigin="anonymous"
+          decoding="async"
+          draggable={false}
+        />
       </div>
       <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{imageAlt}</span>
 

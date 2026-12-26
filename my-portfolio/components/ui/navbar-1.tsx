@@ -144,20 +144,43 @@ export function Navbar1() {
     if (sections.length === 0) return;
 
     let frame = 0;
+    let measureFrame = 0;
+    let offsets: number[] = [];
+    let disposed = false;
+
+    // Document-relative section tops, measured only while layout is clean.
+    const measure = () => {
+      offsets = sections.map(
+        (section) => section.getBoundingClientRect().top + window.scrollY,
+      );
+    };
+
+    // Scroll-time update: arithmetic only, so no forced reflow.
     const update = () => {
       frame = 0;
       if (scrollLockRef.current !== null) return;
       const threshold = 160;
+      const position = window.scrollY + threshold;
       let current: HTMLElement | null = null;
 
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top <= threshold) current = section;
+      for (let i = 0; i < sections.length; i++) {
+        if (offsets[i] !== undefined && offsets[i] <= position) {
+          current = sections[i];
+        }
       }
 
       setActiveSection(current ? `/#${current.id}` : null);
     };
     const scheduleUpdate = () => {
       if (frame === 0) frame = window.requestAnimationFrame(update);
+    };
+    const scheduleMeasure = () => {
+      if (disposed || measureFrame !== 0) return;
+      measureFrame = window.requestAnimationFrame(() => {
+        measureFrame = 0;
+        measure();
+        scheduleUpdate();
+      });
     };
     const releaseScrollLock = () => {
       if (scrollLockRef.current === null) return;
@@ -167,18 +190,24 @@ export function Navbar1() {
     };
 
     scheduleUpdateRef.current = scheduleUpdate;
-    scheduleUpdate();
+    scheduleMeasure();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate);
-    window.addEventListener("load", scheduleUpdate);
+    window.addEventListener("resize", scheduleMeasure);
+    window.addEventListener("load", scheduleMeasure);
+    document.fonts?.ready.then(scheduleMeasure);
+    const ro = new ResizeObserver(scheduleMeasure);
+    if (document.body) ro.observe(document.body);
     window.addEventListener("scrollend", releaseScrollLock);
     return () => {
+      disposed = true;
+      ro.disconnect();
       window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
-      window.removeEventListener("load", scheduleUpdate);
+      window.removeEventListener("resize", scheduleMeasure);
+      window.removeEventListener("load", scheduleMeasure);
       window.removeEventListener("scrollend", releaseScrollLock);
       scheduleUpdateRef.current = () => {};
       if (frame !== 0) window.cancelAnimationFrame(frame);
+      if (measureFrame !== 0) window.cancelAnimationFrame(measureFrame);
     };
   }, [pathname]);
 

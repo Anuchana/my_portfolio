@@ -143,7 +143,7 @@ const rgbStr = (a: RGB, b: RGB, t: number) => {
 
 type Engine = {
   setActive: (on: boolean) => void;
-  resize: () => void;
+  resize: (width: number, height: number) => void;
   destroy: () => void;
 };
 
@@ -160,15 +160,17 @@ function createEngine(cv: HTMLCanvasElement, text: string, pal: Palette, left = 
   let box: Box = { x: 0, y: 0, w: 0, h: 0 };
   let parts: Cell[] = [];
   let phase: Phase = "gathering", mode: Mode = nextMode(), phaseStart = 0, raf = 0, timer = 0;
-  let intro = true, active = true, destroyed = false;
+  let intro = true, active = false, destroyed = false, built = false;
 
   function reroll() {
     const r = createRng((Math.random() * 1e9) | 0);
     for (const p of parts) { const q = sampleFieldPoint(pal, r, field, box); p.fx = q.x; p.fy = q.y; p.fc = q.c; }
   }
 
-  function build() {
-    W = cv.clientWidth; H = cv.clientHeight;
+  function build(width: number, height: number) {
+    W = Math.max(1, Math.round(width)); H = Math.max(1, Math.round(height));
+    // read the computed style before mutating canvas attributes (avoids reflow)
+    const fontFamily = window.getComputedStyle(cv).fontFamily || FONT_FALLBACK;
     dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
     textCv.width = cv.width; textCv.height = cv.height;
@@ -179,7 +181,6 @@ function createEngine(cv: HTMLCanvasElement, text: string, pal: Palette, left = 
     field = { cx: W / 2, cy: H / 2, rx: Math.min(560, W * 0.4), ry: Math.min(260, H * 0.3) };
     const o = textCv.getContext("2d") as CanvasRenderingContext2D;
     o.setTransform(dpr, 0, 0, dpr, 0, 0); o.clearRect(0, 0, W, H);
-    const fontFamily = window.getComputedStyle(cv).fontFamily || FONT_FALLBACK;
     o.font = `500 ${fs}px ${fontFamily}`; o.textAlign = "center"; o.textBaseline = "middle";
     const m = o.measureText(text);
     const tx = left ? m.width / 2 + 2 : W / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
@@ -218,6 +219,7 @@ function createEngine(cv: HTMLCanvasElement, text: string, pal: Palette, left = 
     });
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
     reroll();
+    built = true;
   }
 
   function drawRealText() {
@@ -274,17 +276,15 @@ function createEngine(cv: HTMLCanvasElement, text: string, pal: Palette, left = 
     enter(phase === "text" ? "dissolving" : phase === "dissolving" ? "field" : phase === "field" ? "gathering" : "text");
   }
 
-  build();
-  enter("gathering");
   return {
     setActive(on) {
       if (on === active || destroyed) return;
       active = on;
-      if (on) enter(phase); else stopWork();
+      if (on && built) enter(phase); else stopWork();
     },
-    resize() {
+    resize(width, height) {
       if (destroyed) return;
-      stopWork(); build();
+      stopWork(); build(width, height);
       if (active) enter(phase); else if (phase === "text") drawRealText();
     },
     destroy() { destroyed = true; active = false; stopWork(); },
@@ -336,23 +336,46 @@ export function ParticleTitle({
   useEffect(() => {
     const cv = canvasRef.current;
     if (reduce || !cv) return;
-    const engine = createEngine(cv, text, THEME, align === "left", fontSize);
-    if (!engine) return;
-    let visible = true;
-    let size = `${cv.clientWidth}x${cv.clientHeight}`;
-    const sync = () => engine.setActive(visible && !document.hidden);
-    const io = new IntersectionObserver((entries) => {
-      visible = entries[entries.length - 1].isIntersecting;
-      sync();
-    });
-    io.observe(cv);
+    let engine: Engine | null = null;
+    let visible = false;
+    let near = false;
+    let width = 0;
+    let height = 0;
+    let size = "";
     let rz = 0;
-    const ro = new ResizeObserver(() => {
-      const next = `${cv.clientWidth}x${cv.clientHeight}`;
+    const sync = () => engine?.setActive(visible && !document.hidden);
+    const create = () => {
+      if (engine || !near || width <= 0 || height <= 0) return;
+      engine = createEngine(cv, text, THEME, align === "left", fontSize);
+      if (!engine) return;
+      engine.resize(width, height);
+      sync();
+    };
+    // Wait until the title is near the viewport before building the canvas
+    // engine (off-screen work at load only delays first paint).
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      visible = entry?.isIntersecting ?? false;
+      near = visible;
+      if (near) create();
+      sync();
+    }, { rootMargin: "200px" });
+    io.observe(cv);
+    // Size comes from ResizeObserver entries, so no layout reads are forced.
+    const ro = new ResizeObserver((entries) => {
+      const boxSize = entries[entries.length - 1]?.contentRect;
+      if (!boxSize) return;
+      width = boxSize.width;
+      height = boxSize.height;
+      const next = `${Math.round(width)}x${Math.round(height)}`;
       if (next === size) return;
+      const first = size === "";
       size = next;
       clearTimeout(rz);
-      rz = window.setTimeout(() => engine.resize(), 200);
+      rz = window.setTimeout(() => {
+        if (!engine) create();
+        else { engine.resize(width, height); sync(); }
+      }, first ? 0 : 200);
     });
     ro.observe(cv);
     document.addEventListener("visibilitychange", sync);
@@ -362,7 +385,7 @@ export function ParticleTitle({
       clearTimeout(rz);
       io.disconnect();
       ro.disconnect();
-      engine.destroy();
+      engine?.destroy();
     };
   }, [reduce, text, align, fontSize]);
 

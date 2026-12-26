@@ -14,7 +14,9 @@ const ProjectModal = dynamic(
 
 export default function Projects() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const lineRef = useRef<HTMLDivElement>(null);
+  const geomRef = useRef({ top: 0, height: 0 });
+  const [activeCount, setActiveCount] = useState(projects.length > 0 ? 1 : 0);
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const selected = projects.find((p) => p.slug === openSlug);
 
@@ -36,18 +38,68 @@ export default function Projects() {
   }, []);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const triggerPoint = window.innerHeight / 2;
-      const scrolledPast = triggerPoint - rect.top;
-      const progress = Math.max(0, Math.min(1, scrolledPast / rect.height));
-      setScrollProgress(progress);
+    const el = containerRef.current;
+    if (!el) return;
+
+    let frame = 0;
+    let measureFrame = 0;
+    let disposed = false;
+
+    // Reads geometry only when layout is clean (mount, resize, reflow).
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      geomRef.current = { top: rect.top + window.scrollY, height: rect.height };
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    // Scroll-time update: arithmetic + one style write, no geometry reads.
+    const update = () => {
+      frame = 0;
+      const { top, height } = geomRef.current;
+      if (height <= 0) return;
+      const scrolledPast = window.innerHeight / 2 + window.scrollY - top;
+      const progress = Math.max(0, Math.min(1, scrolledPast / height));
+      if (lineRef.current) {
+        lineRef.current.style.height = `${progress * 100}%`;
+      }
+      let count = 0;
+      for (let i = 0; i < projects.length; i++) {
+        const threshold = i / (projects.length - 1 || 1);
+        if (progress >= threshold - 0.1) count = i + 1;
+      }
+      setActiveCount((previous) => (previous === count ? previous : count));
+    };
+
+    const scheduleUpdate = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(update);
+    };
+
+    const scheduleMeasure = () => {
+      if (disposed || measureFrame !== 0) return;
+      measureFrame = window.requestAnimationFrame(() => {
+        measureFrame = 0;
+        measure();
+        scheduleUpdate();
+      });
+    };
+
+    scheduleMeasure();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleMeasure);
+    window.addEventListener("load", scheduleMeasure);
+    document.fonts?.ready.then(scheduleMeasure);
+    const ro = new ResizeObserver(scheduleMeasure);
+    ro.observe(el);
+    if (document.body) ro.observe(document.body);
+
+    return () => {
+      disposed = true;
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleMeasure);
+      window.removeEventListener("load", scheduleMeasure);
+      ro.disconnect();
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+      if (measureFrame !== 0) window.cancelAnimationFrame(measureFrame);
+    };
   }, []);
 
   return (
@@ -65,14 +117,14 @@ export default function Projects() {
 
           {/* Animated foreground line (draws on scroll) */}
           <div
+            ref={lineRef}
             className="absolute left-3 top-0 z-0 w-[1.5px] -translate-x-1/2 bg-[#4A3B32] transition-all duration-100 ease-out sm:left-4"
-            style={{ height: `${scrollProgress * 100}%` }}
+            style={{ height: "0%" }}
           />
 
           <div className="relative z-10 flex flex-col gap-16 sm:gap-24">
             {projects.map((project, index) => {
-              const itemThreshold = index / (projects.length - 1 || 1);
-              const isActive = scrollProgress >= itemThreshold - 0.1;
+              const isActive = index < activeCount;
 
               return (
                 <div

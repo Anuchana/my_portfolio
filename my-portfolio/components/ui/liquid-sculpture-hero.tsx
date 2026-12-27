@@ -1399,16 +1399,20 @@ export default function SculptureHero(props: SculptureHeroProps) {
     engineOptsRef.current = engineOpts
   }, [engineOpts])
 
-  const relayout = React.useCallback(() => {
+  // Geometry measured by the ResizeObserver pass (layout is clean there) is
+  // cached so callbacks triggered by attribute/style changes (image load,
+  // font load, option updates) never read layout right after invalidating it.
+  const metricsRef = React.useRef<{ w: number; h: number; contentTop: number | null } | null>(null)
+
+  const applyLayout = React.useCallback(() => {
     const root = rootRef.current
-    if (!root) return
-    const w = root.clientWidth
-    const h = root.clientHeight
+    const m = metricsRef.current
+    if (!root || !m) return
+    const { w, h, contentTop } = m
     const mob = w < 640
-    const content = contentRef.current
     const band = {
       top: Math.max(16, topInset),
-      bottom: content ? content.offsetTop - (mob ? 18 : 34) : h,
+      bottom: contentTop !== null ? contentTop - (mob ? 18 : 34) : h,
     }
     const rect = computeRect(w, h, aspectRef.current, band, layoutRef.current)
     const bd = backdropRef.current
@@ -1430,11 +1434,25 @@ export default function SculptureHero(props: SculptureHeroProps) {
     engineRef.current?.resize(w, h, rect)
   }, [topInset])
 
-  // Initial layout runs before the engine effect appends its canvas, so the
-  // measurement happens while layout is clean (no forced reflow).
+  // Read geometry once per ResizeObserver delivery, then write styles from
+  // the cached metrics. deferring the first read to the observer avoids a
+  // synchronous full-page layout during hydration.
+  const measure = React.useCallback(() => {
+    const root = rootRef.current
+    if (!root) return
+    const content = contentRef.current
+    metricsRef.current = {
+      w: root.clientWidth,
+      h: root.clientHeight,
+      contentTop: content ? content.offsetTop : null,
+    }
+    applyLayout()
+  }, [applyLayout])
+
+  // Option updates reuse cached geometry (no layout read).
   React.useEffect(() => {
-    relayout()
-  }, [sculptureScale, mobileSculptureScale, sculptureX, sculptureY, relayout])
+    applyLayout()
+  }, [sculptureScale, mobileSculptureScale, sculptureX, sculptureY, applyLayout])
 
   // engine lifecycle (re-created only when the image changes)
   React.useEffect(() => {
@@ -1457,7 +1475,9 @@ export default function SculptureHero(props: SculptureHeroProps) {
       fail()
     }
 
-    const ro = new ResizeObserver(() => relayout())
+    let fontsRaf1 = 0
+    let fontsRaf2 = 0
+    const ro = new ResizeObserver(() => measure())
     ro.observe(root)
     // the band moves when fonts load or the copy reflows
     if (contentRef.current) ro.observe(contentRef.current)
@@ -1467,7 +1487,13 @@ export default function SculptureHero(props: SculptureHeroProps) {
       document.fonts.ready.then(() => {
         if (fontsCancelled) return
         fontsReadyRef.current = true
-        relayout()
+        // Let the browser lay out with the loaded fonts first; measuring
+        // inside the rAF callback itself would force a synchronous reflow.
+        fontsRaf1 = requestAnimationFrame(() => {
+          fontsRaf2 = requestAnimationFrame(() => {
+            if (!fontsCancelled) measure()
+          })
+        })
       })
     } else {
       fontsReadyRef.current = true
@@ -1515,6 +1541,8 @@ export default function SculptureHero(props: SculptureHeroProps) {
 
     return () => {
       fontsCancelled = true
+      cancelAnimationFrame(fontsRaf1)
+      cancelAnimationFrame(fontsRaf2)
       ro.disconnect()
       io.disconnect()
       document.removeEventListener("visibilitychange", onVis)
@@ -1530,7 +1558,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
       delete root.dataset.gl
       delete root.dataset.ready
     }
-  }, [relayout])
+  }, [measure])
 
   // (re)load the sculpture whenever the theme or layout asks for another image;
   // the canvas dips out while the static image covers the swap
@@ -1554,7 +1582,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
     image.onload = () => {
       if (cancelled) return
       aspectRef.current = image.naturalWidth / image.naturalHeight || aspectRef.current
-      relayout()
+      applyLayout()
       // Only reveal the static fallback once it has been sized for this
       // viewport; before that it would paint at its natural size for a frame.
       root.dataset.ready = "1"
@@ -1566,7 +1594,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
             delete root.dataset.swap
           }
           engine.setImage(image)
-          relayout()
+          applyLayout()
         } catch {
           root.dataset.gl = "off"
         }
@@ -1586,7 +1614,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
       image.onload = null
       image.onerror = null
     }
-  }, [activeSrc, activeSrcSet, activeSizes, relayout])
+  }, [activeSrc, activeSrcSet, activeSizes, applyLayout])
 
   // live option updates without re-creating the engine
   React.useEffect(() => {

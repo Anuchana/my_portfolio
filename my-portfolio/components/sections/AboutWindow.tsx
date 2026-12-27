@@ -46,7 +46,7 @@ export default function AboutWindow({
                 src={photo}
                 alt={aboutMe.photo.alt}
                 fill
-                sizes="(max-width: 767px) 320px, 380px"
+                sizes="(max-width: 360px) calc(100vw - 120px), (max-width: 767px) 240px, 300px"
               />
               <div className="aw-shade" aria-hidden="true">
                 <span className="aw-handle" />

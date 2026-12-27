@@ -1110,7 +1110,10 @@ const DEFAULTS = {
   ].join(", "),
   mobileSrc: "/images/hero/sculpture-mobile-light.webp",
   mobileSrcSet: [
+    "/images/hero/sculpture-mobile-light-384.webp 384w",
     "/images/hero/sculpture-mobile-light-512.webp 512w",
+    "/images/hero/sculpture-mobile-light-600.webp 600w",
+    "/images/hero/sculpture-mobile-light-640.webp 640w",
     "/images/hero/sculpture-mobile-light-768.webp 768w",
     "/images/hero/sculpture-mobile-light.webp 1024w",
   ].join(", "),

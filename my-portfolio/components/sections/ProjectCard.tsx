@@ -38,19 +38,16 @@ export default function ProjectCard({
   const extra = tags.length - MAX_TAGS;
 
   return (
-    <article
-      onClick={onOpen}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.target !== e.currentTarget) return;
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onOpen();
-        }
-      }}
-      className="group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-[#B8AEA3] bg-[#FDFBF7] shadow-sm transition-[color,box-shadow] hover:border-[#4A3B32] hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#161614] sm:flex-row"
-    >
+    <article className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-[#B8AEA3] bg-[#FDFBF7] shadow-sm transition-[color,box-shadow] hover:border-[#4A3B32] hover:shadow-xl sm:flex-row">
+      {/* Full-card button so the whole card opens the modal without an invalid
+          role on the article (and without nesting the Visit link inside a button). */}
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`View details for ${title}`}
+        className="absolute inset-0 z-10 cursor-pointer rounded-3xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#161614]"
+      />
+
       {/* Left screenshot panel with inset rounded frame */}
       <div className="shrink-0 bg-[#E7E0D6] p-4 sm:w-[52%] sm:p-4">
         <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[#DED6CA]">
@@ -113,7 +110,7 @@ export default function ProjectCard({
         </div>
 
         {/* Actions */}
-        <div className="mt-4">
+        <div className="relative z-20 mt-4">
           {link ? (
             <FlowButton
               href={link}

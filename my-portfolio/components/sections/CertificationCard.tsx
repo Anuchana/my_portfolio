@@ -1,8 +1,5 @@
-"use client";
-
-import { useState } from "react";
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import SafeImage from "@/components/ui/safe-image";
 import type { CertificationEntry } from "@/data/academic";
 
 export default function CertificationCard({
@@ -10,26 +7,27 @@ export default function CertificationCard({
 }: {
   cert: CertificationEntry;
 }) {
-  const [failed, setFailed] = useState(false);
-  const showImage = Boolean(cert.logo) && !failed;
+  const fallback = (
+    <div className="flex h-full w-full items-center justify-center p-4 text-center text-sm text-[#5f5249]">
+      {cert.placeholderLabel} certificate
+    </div>
+  );
 
   return (
     <article className="flex flex-1 basis-[320px] flex-col overflow-hidden rounded-3xl border border-[#cfc6b8] bg-[#fcfbf8]">
       <div className="bg-[#dcd7cd] p-4">
         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[10px] bg-[#f4f1ea]">
-          {showImage ? (
-            <Image
-              src={cert.logo!}
+          {cert.logo ? (
+            <SafeImage
+              src={cert.logo}
               alt={cert.title}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
               className="object-contain"
-              onError={() => setFailed(true)}
+              fallback={fallback}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center p-4 text-center text-sm text-[#5f5249]">
-              {cert.placeholderLabel} certificate
-            </div>
+            fallback
           )}
         </div>
       </div>

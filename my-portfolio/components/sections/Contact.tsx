@@ -5,7 +5,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import BulbPlug from "@/components/ui/bulb-plug";
 import Container from "@/components/ui/container";
 import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
-import { ParticleTitle } from "@/components/ui/particle-title";
+import DeferredParticleTitle from "@/components/ui/deferred-particle-title";
 import {
   GitHubIcon,
   InstagramIcon,
@@ -114,7 +114,7 @@ export default function Contact({
 
         <div className="mt-8 grid gap-12 lg:grid-cols-[5fr_8fr] lg:gap-16">
           <div>
-            <ParticleTitle
+            <DeferredParticleTitle
               text="Let's Connect"
               align="left"
               fontSize={44}

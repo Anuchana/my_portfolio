@@ -127,7 +127,8 @@ async function ProjectDetails({ params }: Props) {
         width={538}
         height={302}
         sizes="(max-width: 1088px) calc(100vw - 48px), 1040px"
-        priority
+        loading="eager"
+        fetchPriority="high"
       />
 
       {project.screenshots && project.screenshots.length > 0 && (

@@ -1,8 +1,6 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 import Container from "@/components/ui/container";
+import CopyEmailButton from "@/components/ui/copy-email-button";
 import {
   GitHubIcon,
   InstagramIcon,
@@ -16,7 +14,7 @@ const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-taupe-dark focus-visible:ring-offset-2 focus-visible:ring-offset-bg-footer";
 
 const label =
-  "text-[11px] font-semibold uppercase tracking-[0.2em] text-taupe-dark";
+  "text-[11px] font-semibold uppercase tracking-[0.2em] text-text/75";
 
 const linkFocus =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-taupe-dark focus-visible:ring-offset-4 focus-visible:ring-offset-bg-footer";
@@ -28,9 +26,6 @@ const socialLink =
 const quickLinks = [{ label: "Home", href: "/" }, ...navigation.links];
 
 export default function Footer({ year }: { year: number }) {
-  const [status, setStatus] = useState("");
-  const [copied, setCopied] = useState(false);
-
   const waNumber = (contact.whatsapp ?? contact.phone).replace(/\D/g, "");
   const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     "Hi! I saw your portfolio and would like to connect.",
@@ -65,17 +60,6 @@ export default function Footer({ year }: { year: number }) {
       icon: <GitHubIcon size={21} />,
     },
   ];
-
-  async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText(contact.email);
-      setStatus("");
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setStatus(`Copy failed — email is ${contact.email}`);
-    }
-  }
 
   return (
     <footer className="border-t border-border bg-bg-footer text-text">
@@ -115,7 +99,7 @@ export default function Footer({ year }: { year: number }) {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className={`text-[15.5px] text-text transition-colors hover:text-taupe-dark ${linkFocus}`}
+                  className={`text-[15.5px] text-text transition-colors hover:text-text-muted ${linkFocus}`}
                 >
                   {link.label}
                 </Link>
@@ -132,22 +116,13 @@ export default function Footer({ year }: { year: number }) {
             <li>
               <a
                 href={`mailto:${contact.email}`}
-                className={`break-words font-semibold text-text transition-colors hover:text-taupe-dark ${linkFocus}`}
+                className={`break-words font-semibold text-text transition-colors hover:text-text-muted ${linkFocus}`}
               >
                 {contact.email}
               </a>
             </li>
           </ul>
-          <button
-            type="button"
-            onClick={copyEmail}
-            className={`mt-5 rounded-full border border-text/40 px-5 py-2.5 text-sm font-medium text-text transition-colors hover:bg-text hover:text-on-dark ${focusRing}`}
-          >
-            {copied ? "Copied!" : "Copy email"}
-          </button>
-          <p role="status" className="sr-only">
-            {status}
-          </p>
+          <CopyEmailButton email={contact.email} />
         </div>
       </Container>
 

@@ -9,10 +9,19 @@ import {
 } from "react";
 import type { CSSProperties, MouseEvent } from "react";
 import Link from "next/link";
-import { liquidMetalFragmentShader, ShaderMount } from "@paper-design/shaders";
+import type { ShaderMount } from "@paper-design/shaders";
 import { ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+
+// Load the shader only when a button is actually near the viewport, so it
+// stays out of the initial page bundle.
+type ShaderModule = typeof import("./liquid-metal-shader");
+let shadersPromise: Promise<ShaderModule> | null = null;
+function loadShaders() {
+  shadersPromise ??= import("./liquid-metal-shader");
+  return shadersPromise;
+}
 
 /**
  * LiquidMetalButton
@@ -160,21 +169,28 @@ export function LiquidMetalButton({
 
     const init = () => {
       if (disposed || mount) return;
-      try {
-        mount = new ShaderMount(
-          container,
-          liquidMetalFragmentShader,
-          SHADER_UNIFORMS,
-          undefined,
-          reducedMotion ? 0 : SPEED_IDLE,
-        );
-        if (!reducedMotion && isHoveredRef.current) {
-          mount.setSpeed(SPEED_HOVER);
-        }
-        shaderMountRef.current = mount;
-      } catch {
-        // WebGL is unavailable: the solid dark rim behind the shader is the fallback.
-      }
+      loadShaders()
+        .then(({ ShaderMount, liquidMetalFragmentShader }) => {
+          if (disposed || mount) return;
+          try {
+            mount = new ShaderMount(
+              container,
+              liquidMetalFragmentShader,
+              SHADER_UNIFORMS,
+              undefined,
+              reducedMotion ? 0 : SPEED_IDLE,
+            );
+            if (!reducedMotion && isHoveredRef.current) {
+              mount.setSpeed(SPEED_HOVER);
+            }
+            shaderMountRef.current = mount;
+          } catch {
+            // WebGL is unavailable: the solid dark rim behind the shader is the fallback.
+          }
+        })
+        .catch(() => {
+          // Chunk failed to load: keep the solid dark rim fallback.
+        });
     };
 
     if (typeof IntersectionObserver !== "undefined") {

@@ -1,9 +1,6 @@
-"use client";
 import Image from "next/image";
 import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
-
-
-import { useEffect, useRef, useState } from "react";
+import AboutFrame from "@/components/sections/AboutFrame";
 import { aboutMe } from "@/data/aboutme";
 
 type Props = {
@@ -15,30 +12,10 @@ export default function AboutWindow({
   photo = aboutMe.photo.src,
   resumeHref = aboutMe.resumeHref,
 }: Props) {
-  const windowRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const el = windowRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setOpen(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.5 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <section id="about" className="aw" data-reveal>
       <div className="aw-inner">
-        <div ref={windowRef} className="aw-frame" data-open={open}>
+        <AboutFrame>
           <div className="aw-bezel">
             <div className="aw-glass">
               <Image
@@ -53,7 +30,7 @@ export default function AboutWindow({
               </div>
             </div>
           </div>
-        </div>
+        </AboutFrame>
 
         <div className="aw-text">
           <p className="aw-label">{aboutMe.label}</p>

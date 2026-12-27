@@ -1,33 +1,31 @@
-"use client";
-
-import { useState } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/ui/safe-image";
 import type { HonorItem } from "@/data/honors";
 
 export default function AchievementCard({ item }: { item: HonorItem }) {
-  const [failed, setFailed] = useState(false);
-  const showImage = Boolean(item.image) && !failed;
+  const fallback = (
+    <div className="flex h-full w-full items-center justify-center p-6 text-center">
+      <p className="font-[var(--font-serif)] text-2xl italic text-[#4A3B32]">
+        {item.title}
+      </p>
+    </div>
+  );
 
   return (
     <article className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-[#B8AEA3] bg-[#FDFBF7] shadow-sm sm:flex-row">
       {/* Left image panel with inset rounded frame */}
       <div className="shrink-0 bg-[#E7E0D6] p-4 sm:w-[52%]">
         <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[#DED6CA]">
-          {showImage ? (
-            <Image
-              src={item.image!}
+          {item.image ? (
+            <SafeImage
+              src={item.image}
               alt={item.title}
               fill
               sizes="(max-width: 640px) 100vw, 50vw"
               className="object-cover object-center transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none"
-              onError={() => setFailed(true)}
+              fallback={fallback}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center p-6 text-center">
-              <p className="font-[var(--font-serif)] text-2xl italic text-[#4A3B32]">
-                {item.title}
-              </p>
-            </div>
+            fallback
           )}
         </div>
       </div>

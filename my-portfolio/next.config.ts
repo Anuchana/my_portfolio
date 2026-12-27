@@ -4,9 +4,6 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
-    // Inline the app's single stylesheet into the HTML so it no longer blocks
-    // first paint (production app-router only).
-    inlineCss: true,
   },
   cacheComponents: true,
   partialPrefetching: true,

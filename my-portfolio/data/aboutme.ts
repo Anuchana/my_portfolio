@@ -26,7 +26,7 @@ export const aboutMe: AboutMe = {
     src: "/images/bio/Profile.webp",
     alt: "Portrait of Shavinda",
   },
-  resumeHref: "/resume.pdf",
+  resumeHref: "/cv.pdf",
   ctaLabel: "Download CV",
   secondaryLink: {
     label: "View projects →",

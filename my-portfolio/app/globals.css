@@ -133,6 +133,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
   .nav-enter {
     animation: none;
   }
@@ -151,6 +157,20 @@
 
   .section--alt {
     background: var(--bg-deep);
+  }
+
+  /* ── Section reveal ──────────────────────────────────────────────── */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-reveal][data-revealed="true"] {
+    opacity: 1;
+    transform: none;
   }
 
   .section-head {
@@ -196,27 +216,27 @@
     color: var(--text-muted);
   }
 
-  .section-list {
+  /* ── Stack grid ──────────────────────────────────────────────────── */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px 40px;
     margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--border);
   }
 
-  /* ── Stack rows ──────────────────────────────────────────────────── */
-  .row--stack {
-    display: grid;
-    grid-template-columns: minmax(200px, 340px) minmax(0, 1fr);
-    gap: 12px 48px;
-    align-items: baseline;
-    padding: 24px 0;
-    border-bottom: 1px solid var(--border);
+  .stack-col {
+    border-top: 1.5px solid var(--text);
+    padding-top: 14px;
+    min-width: 0;
   }
 
   .stack-category {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 600;
+    margin: 0 0 14px;
+    font-family: var(--font-serif);
+    font-size: 26px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.15;
     letter-spacing: -0.01em;
     color: var(--text);
   }
@@ -224,16 +244,30 @@
   .stack-items {
     margin: 0;
     font-size: 15px;
-    line-height: 1.65;
-    color: var(--text-muted);
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .stack-items > span + span {
+    margin-top: 8px;
   }
 }
 
-@media (max-width: 720px) {
-  .row--stack {
+@media (max-width: 1023px) {
+  .stack-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  .stack-grid {
     grid-template-columns: 1fr;
-    gap: 6px;
-    padding: 20px 0;
+    gap: 32px;
+  }
+
+  .stack-category {
+    font-size: 23px;
   }
 }
 

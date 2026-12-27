@@ -77,6 +77,7 @@ export default function GallerySection() {
     <section
       id="gallery"
       className="section border-y border-border bg-surface-muted"
+      data-reveal
     >
       <Container>
         <header className="section-head">

@@ -15,7 +15,7 @@ function splitBadge(badge: string) {
 
 export default function Education() {
   return (
-    <section id="education" className="section section--alt">
+    <section id="education" className="section section--alt" data-reveal>
       <Container>
         <header className="section-head">
           <h2 className="section-title">

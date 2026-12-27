@@ -7,6 +7,7 @@ import Experience from "@/components/sections/Experiences";
 import Education from "@/components/sections/Education";
 import Contact from "@/components/sections/Contact";
 import GallerySection from "@/components/sections/GallerySection";
+import SectionReveal from "@/components/ui/section-reveal";
 import { siteDescription, siteName, siteUrl, siteTitle } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -61,6 +62,7 @@ export default function Home() {
           __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
         }}
       />
+      <SectionReveal />
       <main id="main-content" className="flex flex-1 flex-col">
         <HeroSection />
         <AboutWindow />

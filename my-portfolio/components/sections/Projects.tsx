@@ -103,7 +103,7 @@ export default function Projects() {
   }, []);
 
   return (
-    <section id="projects" className="section section--base">
+    <section id="projects" className="section section--base" data-reveal>
       <Container>
         <header className="section-head">
           <h2 className="section-title">
@@ -135,21 +135,16 @@ export default function Projects() {
                   <div
                     className={`absolute left-3 top-5 z-20 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 transition-all duration-500 sm:left-4 ${
                       isActive
-                        ? "scale-125 border-[#4A3B32] bg-[#FAF7F2]"
+                        ? "scale-125 border-[#9C8769] bg-[radial-gradient(circle_at_30%_30%,#F8E3B0,#E0A458_55%,#B07D4F)] shadow-[0_0_0_5px_rgba(224,164,88,0.22),0_4px_10px_rgba(156,135,105,0.35)]"
                         : "scale-100 border-[#C5B8AC] bg-[#C5B8AC]"
                     }`}
                   />
 
-                  {/* Scroll-reveal card wrapper */}
-                  <div
-                    className={`w-full transition-all duration-700 ease-out ${
-                      isActive
-                        ? "translate-y-0 opacity-100"
-                        : "translate-y-6 opacity-40"
-                    }`}
-                  >
+                  {/* Card wrapper — always fully visible */}
+                  <div className="w-full">
                     <ProjectCard
                       title={project.title}
+                      kind={project.kind}
                       description={project.description}
                       image={project.image}
                       wordmark={project.wordmark}

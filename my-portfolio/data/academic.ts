@@ -61,14 +61,5 @@ export const certifications: CertificationEntry[] = [
     logo: "/images/academic/nvidia.webp",
     placeholderLabel: "Nvidia",
   },
-  {
-    id: "postgres-db",
-    title: "PostgreSQL & Database Design",
-    issuer: "Coursera / Online Course",
-    year: "2024",
-    credentialId: "CRSA-XXXX",
-    credentialUrl: "#",
-    logo: "/images/academic/sql.png",
-    placeholderLabel: "SQL",
-  },
+  
 ];

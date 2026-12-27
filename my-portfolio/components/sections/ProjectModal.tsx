@@ -61,12 +61,13 @@ export default function ProjectModal({
   const overviewText = project.fullDescription || project.description;
   const keyFeatures = project.keyFeatures;
   const challenges = project.challenges;
+  const contributions = project.contributions;
 
   return (
     <dialog
       ref={ref}
       aria-labelledby="project-modal-title"
-      className="m-auto flex max-h-[90dvh] w-[min(780px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#4A3B32] bg-[#FDFBF7] p-0 text-[#2C211B] shadow-2xl backdrop:bg-[#2C211B]/55 backdrop:backdrop-blur-[2px]"
+      className="m-auto flex max-h-[92dvh] w-[min(960px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#4A3B32] bg-[#FDFBF7] p-0 text-[#2C211B] shadow-2xl backdrop:bg-[#2C211B]/55 backdrop:backdrop-blur-[2px]"
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -114,8 +115,8 @@ export default function ProjectModal({
                   src={shots[slide].src}
                   alt={shots[slide].alt ?? `${name} screenshot ${slide + 1}`}
                   fill
-                  sizes="(max-width: 780px) 100vw, 780px"
-                  className="object-cover"
+                  sizes="(max-width: 960px) 100vw, 888px"
+                  className="object-contain"
                 />
                 {shots.length > 1 && (
                   <>
@@ -179,6 +180,14 @@ export default function ProjectModal({
             <section className="border-b border-[#D6CCC2] pb-7">
               <h3 className={`${labelCls} mb-3.5`}>Key Features</h3>
               <BulletList items={keyFeatures} />
+            </section>
+          )}
+
+          {/* My Contributions */}
+          {contributions.length > 0 && (
+            <section className="border-b border-[#D6CCC2] pb-7">
+              <h3 className={`${labelCls} mb-3.5`}>My Contributions</h3>
+              <BulletList items={contributions} />
             </section>
           )}
 

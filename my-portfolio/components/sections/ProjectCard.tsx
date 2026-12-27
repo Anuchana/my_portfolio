@@ -6,6 +6,8 @@ import { FlowButton } from "@/components/ui/flow-button";
 
 type ProjectCardProps = {
   title: string;
+  /** Project kind shown as a badge, e.g. "Semester", "Client", or "Private". */
+  kind?: string;
   description: string;
   image?: string;
   /** Shown on the cover when there is no image. */
@@ -22,6 +24,7 @@ const MAX_TAGS = 6;
 
 export default function ProjectCard({
   title,
+  kind,
   description,
   image,
   wordmark,
@@ -73,6 +76,15 @@ export default function ProjectCard({
       {/* Right content panel */}
       <div className="flex w-full flex-col justify-between bg-[#FDFBF7] p-5 sm:w-[48%] sm:px-7 sm:py-5">
         <div>
+          {kind && (
+            <p className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6B5B47]">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[#6B5B47]"
+              />
+              {kind} Project
+            </p>
+          )}
           <h3 className="text-xl font-bold leading-[1.2] tracking-tight text-[#2C211B]">
             {title}
           </h3>

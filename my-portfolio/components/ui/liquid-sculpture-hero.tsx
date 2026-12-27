@@ -1193,7 +1193,12 @@ const CSS = `
 .sh-root:not([data-laid="1"]) .sh-fallback{visibility:hidden}
 .sh-spacer{flex:1 1 auto;min-height:0}
 .sh-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;
-  padding:0 clamp(20px,4cqw,48px) clamp(32px,7.2cqh,56px)}
+  padding:0 clamp(20px,4cqw,48px) clamp(32px,7.2cqh,56px);
+  opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+/* Reveal the copy once the particle scene's first frame is on screen
+   (or the static fallback is ready when WebGL is unavailable). */
+.sh-root[data-gl="on"] .sh-content,
+.sh-root[data-gl="off"][data-ready="1"] .sh-content{opacity:1;transform:none}
 .sh-copy{display:flex;flex-direction:column;align-items:center;max-width:min(100%,44rem)}
 .sh-h1{font-family:var(--sh-head);font-weight:500;font-size:clamp(40px,min(5cqw,10.5cqh),112px);line-height:.95;letter-spacing:-.045em;margin:0;
   text-wrap:balance}
@@ -1214,6 +1219,7 @@ const CSS = `
 }
 @media (prefers-reduced-motion:reduce){
   .sh-canvas,.sh-fallback{transition:none}
+  .sh-content{transition:none;transform:none}
 }
 `
 
@@ -1565,6 +1571,9 @@ export default function SculptureHero(props: SculptureHeroProps) {
     }
     image.onerror = () => {
       delete root.dataset.swap
+      // Let the copy reveal even if the sculpture asset fails to load.
+      root.dataset.gl = "off"
+      root.dataset.ready = "1"
     }
     // let the fade-out start before the GPU upload
     const t = window.setTimeout(() => (image.src = activeSrc), swapping ? 280 : 0)

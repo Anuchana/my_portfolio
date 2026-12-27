@@ -66,20 +66,23 @@ export default function Contact({
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const m = Object.fromEntries(new FormData(e.currentTarget)) as Message;
+    const form = e.currentTarget;
+    const m = Object.fromEntries(new FormData(form)) as Message;
     setBusy(true);
     setStatus("");
     try {
       if (onSend) {
         await onSend(m);
-        setStatus("Message sent. Thank you!");
       } else {
-        const body = `${m.message}\n\n${m.name} <${m.email}>`;
-        window.location.href = `mailto:${email}?subject=${encodeURIComponent(
-          m.subject || "Hello",
-        )}&body=${encodeURIComponent(body)}`;
-        setStatus("Finish sending in your email app.");
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(m),
+        });
+        if (!res.ok) throw new Error("Could not send message");
       }
+      form.reset();
+      setStatus("Message sent. Thank you!");
       setOn(true);
     } catch {
       setOn(false);
@@ -102,7 +105,7 @@ export default function Contact({
   ];
 
   return (
-    <section id="contact" className="section section--alt">
+    <section id="contact" className="section section--alt" data-reveal>
       <Container>
         <div className="flex items-center gap-5 text-[11px] font-semibold uppercase tracking-[0.3em] text-taupe-dark">
           Get in touch

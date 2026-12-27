@@ -4,7 +4,7 @@ import { experiences } from "@/data/experiences";
 
 export default function Experience() {
   return (
-    <section id="experience" className="section section--base">
+    <section id="experience" className="section section--base" data-reveal>
       <Container>
         <header className="section-head">
           <h2 className="section-title">

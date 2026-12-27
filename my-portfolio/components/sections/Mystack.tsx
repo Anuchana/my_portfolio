@@ -3,23 +3,22 @@ import { myStack } from "@/data/mystack";
 
 export default function MyStack() {
   return (
-    <section id="stack" className="section section--alt">
+    <section id="stack" className="section section--alt" data-reveal>
       <Container>
-        <header className="section-head section-head--start">
+        <header className="section-head">
           <h2 className="section-title">
-            Packed for <em>the journey</em>
+            My <em className="text-taupe-dark">Stack</em>
           </h2>
           <p className="section-subtitle">The tools I work with.</p>
         </header>
 
-        <dl className="section-list">
-          {myStack.map((row) => (
-            <div key={row.category} className="row row--stack">
-              <dt className="stack-category">{row.category}</dt>
+        <dl className="stack-grid">
+          {myStack.map((group) => (
+            <div key={group.category} className="stack-col">
+              <dt className="stack-category">{group.category}</dt>
               <dd className="stack-items">
-                {row.items.map((item, i) => (
-                  <span key={item}>
-                    {i > 0 && <span className="opacity-30"> | </span>}
+                {group.items.map((item) => (
+                  <span key={item} className="block">
                     {item}
                   </span>
                 ))}

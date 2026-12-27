@@ -36,7 +36,7 @@ export default function AboutWindow({
   }, []);
 
   return (
-    <section id="about" className="aw">
+    <section id="about" className="aw" data-reveal>
       <div className="aw-inner">
         <div ref={windowRef} className="aw-frame" data-open={open}>
           <div className="aw-bezel">
